@@ -15,3 +15,11 @@ Install uv and Python 3.11.15. From the repository root run `make check`. The fi
 For a library-only environment run `uv sync --locked --no-dev` and `.venv/bin/python -I -c "import hopbraid"`. Use `make check` again to restore development tools.
 
 Keep local artifacts and credentials out of commits. Use only synthetic or explicitly authorized inputs when evaluating tools.
+
+## Optional compatibility checks
+
+- `make check-mcp` installs the locked MCP extra and calls a synthetic tool over local stdio.
+- `.venv/bin/python -I checks/ollama_local.py generate` validates a structured Qwen3 8B reply.
+- `.venv/bin/python -I checks/ollama_local.py embed` checks a finite nonzero vector from all-minilm.
+
+The last two commands require Ollama and their respective preinstalled models. Set `OLLAMA_MODELS` to a local model directory if needed. Each check starts and stops its own server on loopback port 19483, with cloud features disabled. No model downloads occur in these checks. They establish protocol compatibility only, without certifying network isolation or retrieval quality.
