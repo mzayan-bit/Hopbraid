@@ -1,0 +1,9 @@
+{
+  "synthetic": true,
+  "deployment": {"project": 42, "issue_global_id": 46, "revision": "demo-r7"},
+  "issues": [
+    {"project": 42, "id": 46, "iid": 5, "revision": "demo-r7", "title": "Rollout failed"},
+    {"project": 42, "id": 89, "iid": 46, "revision": "demo-r2", "title": "Rollout failed"},
+    {"project": 19, "id": 77, "iid": 5, "revision": "demo-r3", "title": "Rollout failed"}
+  ]
+}
