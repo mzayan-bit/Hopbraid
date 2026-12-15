@@ -23,3 +23,9 @@ Keep local artifacts and credentials out of commits. Use only synthetic or expli
 - `.venv/bin/python -I checks/ollama_local.py embed` checks a finite nonzero vector from all-minilm.
 
 The last two commands require Ollama and their respective preinstalled models. Set `OLLAMA_MODELS` to a local model directory if needed. Each check starts and stops its own server on loopback port 19483, with cloud features disabled. No model downloads occur in these checks. They establish protocol compatibility only, without certifying network isolation or retrieval quality.
+
+## Further checks
+
+Run `make check-core` to install the locked package into a temporary environment without development, web or MCP dependencies. It checks JSON round trips and rejects unknown wire versions away from the source checkout.
+
+Run `make workbench` with Node 24 to build the [contract explorer](workbench/README.md) from the Python schemas. See [the research controls](research/README.md) for the synthetic record example.

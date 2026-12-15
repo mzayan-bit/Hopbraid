@@ -15,3 +15,7 @@ schemas:
 
 workbench: schemas
 	cd workbench && npm ci --ignore-scripts --no-audit --no-fund && npm run build
+
+.PHONY: check-core
+check-core:
+	python3 checks/core_install.py
