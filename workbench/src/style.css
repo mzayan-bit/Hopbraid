@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#152e38, #e3f0ee);
+  --paper: light-dark(#fdfcf8, #101d24);
+  --muted: light-dark(#506672, #adc0c9);
+  --active: light-dark(#00665d, #7fe3cf);
+  --pending: light-dark(#905000, #f3bf71);
+  --failure: light-dark(#ab2525, #ff9490);
+  --line: light-dark(#d6dfdd, #38505a);
+  --wash: light-dark(#e6f3ef, #193837);
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+header, main { max-width: 1120px; margin: auto; padding: 24px; }
+header { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+header strong { letter-spacing: -.04em; font-size: 20px; }
+main { display: grid; grid-template-columns: 192px minmax(0, 1fr); gap: 48px; }
+nav { display: flex; flex-direction: column; gap: 4px; }
+button, summary { font: inherit; cursor: pointer; color: var(--active); }
+button { text-align: left; border: none; background: transparent; border-radius: 6px; padding: 12px; }
+button[aria-pressed=true] { background: var(--wash); font-weight: 650; box-shadow: inset 3px 0 var(--active); }
+button:hover, summary:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--active); outline-offset: 2px; }
+.label { font: 600 12px/1.5 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--active); margin: 8px 0; }
+h1 { letter-spacing: -.04em; margin: 0; }
+p, td { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { border-bottom: 1px solid var(--line); text-align: left; padding: 12px 8px; overflow-wrap: anywhere; }
+pre, code { font: 14px/1.5 ui-monospace, monospace; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+summary { padding: 16px 0; }
+@media (max-width: 720px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  header, main { padding: 16px; }
+  header { flex-wrap: wrap; }
+  nav { flex-flow: row wrap; }
+  nav .label { width: 100%; }
+  th, td { padding: 8px 4px; }
+}
