@@ -19,3 +19,7 @@ workbench: schemas
 .PHONY: check-core
 check-core:
 	python3 checks/core_install.py
+
+.PHONY: check-route
+check-route:
+	uv run --locked --extra mcp python -m research.local_route
