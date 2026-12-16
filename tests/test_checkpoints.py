@@ -1,0 +1,53 @@
+import sqlite3
+import subprocess
+import sys
+from contextlib import closing
+
+import pytest
+
+from hopbraid.runtime.checkpoints import Checkpoints, Pending
+
+
+@pytest.fixture
+def pending():
+    return Pending.model_validate_json(
+        """{
+       "schema_version":"1","workspace":"test","run_id":"run1","sequence":4,
+       "plan_id":"HASH","branch":"report","operation":"create_issue",
+       "capability_revision":"HASH","target":"project-42","arguments_digest":"HASH",
+       "policy_revision":"HASH","reason":"external change","effect":"create one issue",
+       "expires_at":"2030-01-01T00:00:00Z","remaining_tokens":80,"remaining_calls":2,
+       "completed":["lookup"],"result_refs":["HASH"],"binding_refs":["HASH"],"evidence_refs":["HASH"]
+    }""".replace("HASH", "a" * 64)
+    )
+
+
+def test_restore_from_new_interpreter(tmp_path, pending):
+    path = tmp_path / "lab.db"
+    store = Checkpoints(path)
+    request = store.suspend(pending)
+    assert store.suspend(pending) == request
+    code = """from hopbraid.runtime.checkpoints import Checkpoints
+import sys
+print(Checkpoints(sys.argv[1]).restore('test',sys.argv[2]).canonical())"""
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code, str(path), request],
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert result.stdout.strip() == pending.canonical()
+    with pytest.raises(LookupError):
+        store.restore("other", request)
+    with pytest.raises(sqlite3.IntegrityError):
+        store.suspend(pending.model_copy(update={"target": "project-17"}))
+
+
+def test_tamper_detected(tmp_path, pending):
+    path = tmp_path / "lab.db"
+    store = Checkpoints(path)
+    request = store.suspend(pending)
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("UPDATE pending SET snapshot=replace(snapshot,'project-42','project-20')")
+    with pytest.raises(ValueError, match="integrity"):
+        store.restore("test", request)
