@@ -2,6 +2,7 @@
 
 import sqlite3
 from contextlib import closing
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pydantic import AwareDatetime, NonNegativeInt, PositiveInt
@@ -44,6 +45,12 @@ class Checkpoints:
                 PRIMARY KEY(workspace,run_id,sequence)
             )""")
 
+            db.execute("""CREATE TABLE IF NOT EXISTS decisions (
+                request_id TEXT PRIMARY KEY NOT NULL, actor TEXT NOT NULL,
+                outcome TEXT NOT NULL CHECK(outcome IN ('approved','rejected','cancelled','expired')),
+                decided_at TEXT NOT NULL
+            )""")
+
     def suspend(self, state: Pending) -> str:
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute(
@@ -67,7 +74,51 @@ class Checkpoints:
             ).fetchone()
         if row is None:
             raise LookupError("checkpoint unavailable")
-        snapshot = Pending.model_validate_json(row[0])
+        return self._verify(workspace, request_id, row[0])
+
+    @staticmethod
+    def _verify(workspace: str, request_id: str, payload: str) -> Pending:
+        snapshot = Pending.model_validate_json(payload)
         if snapshot.workspace != workspace or snapshot.request_id != request_id:
             raise ValueError("checkpoint integrity failure")
         return snapshot
+
+    def waiting(self, workspace: str) -> list[Pending]:
+        """Reconstruct undecided reviews without loading or calling any adapter."""
+        with closing(sqlite3.connect(self.path)) as db:
+            rows = db.execute(
+                """SELECT request_id,snapshot FROM pending
+                WHERE workspace=? AND request_id NOT IN (SELECT request_id FROM decisions)
+                ORDER BY run_id, sequence""",
+                (workspace,),
+            ).fetchall()
+        return [self._verify(workspace, request_id, snapshot) for request_id, snapshot in rows]
+
+    def decide(
+        self,
+        workspace: str,
+        request_id: str,
+        *,
+        actor: str,
+        reviewers: frozenset[str],
+        outcome: str,
+    ) -> str:
+        """Record a host-authorized decision once. No execution grant is issued here."""
+        if actor not in reviewers or not actor.strip():
+            raise PermissionError("unauthorized reviewer")
+        if outcome not in {"approved", "rejected", "cancelled"}:
+            raise ValueError("invalid decision")
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            state = self.restore(workspace, request_id)
+            now = datetime.now(UTC)
+            if state.expires_at <= now:
+                outcome = "expired"
+            result = db.execute(
+                """INSERT INTO decisions VALUES (?,?,?,?)
+                 ON CONFLICT(request_id) DO NOTHING""",
+                (request_id, actor, outcome, now.isoformat()),
+            )
+            if result.rowcount != 1:
+                raise ValueError("already decided")
+        return outcome
