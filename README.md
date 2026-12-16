@@ -35,3 +35,9 @@ Run `make workbench` with Node 24 to build the [contract explorer](workbench/REA
 `make check-route` exercises a scripted local MCP → Python → OpenAPI investigation against [synthetic data](research/README.md). It needs a loopback listener and the MCP extra.
 
 `make check-boundary` is a macOS experiment using sandbox-exec. A local TCP receiver must see the positive control before and after two independently launched network-denied processes. All four processes validate a local Hopbraid record. A missing sandbox or a failed control invalidates the test. This only checks the tested Python process against the local receiver. The workbench, model runner and all transport paths have not been certified offline.
+
+## Approval recovery
+
+The SQLite checkpoint store persists pending operations with protected content references. Restoring a snapshot never invokes the operation. A trusted host supplies the reviewer set. Recording a decision does not dispatch the approved tool or guarantee exactly-once delivery. Current policy and pending external effects still require runtime checks.
+
+Run `make check-interrupt` for a separate, optional LangGraph SQLite comparison. It runs suspension, inspection and explicit resumption in three fresh interpreters, using a temporary database and synthetic receipt. The interrupted node begins twice, while the approved fixture effect runs once. Keep side effects after the review boundary. This check does not simulate a crash after an external write.

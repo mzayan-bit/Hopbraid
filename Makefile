@@ -27,3 +27,7 @@ check-route:
 .PHONY: check-boundary
 check-boundary:
 	uv run --locked python -I checks/network_boundary.py
+
+.PHONY: check-interrupt
+check-interrupt:
+	LANGSMITH_TRACING=false uv run --no-project --python 3.11 --with langgraph==1.3.3 --with langgraph-checkpoint-sqlite==3.2.0 checks/interrupt_comparison.py

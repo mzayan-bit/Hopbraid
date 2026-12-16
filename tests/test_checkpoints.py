@@ -78,3 +78,33 @@ def test_expired_approval(tmp_path, pending):
         store.decide("test", key, actor="a", reviewers=frozenset({"a"}), outcome="approved")
         == "expired"
     )
+
+
+def test_concurrent_reviews_record_only_one_decision(tmp_path, pending):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    path = tmp_path / "race.db"
+    store = Checkpoints(path)
+    key = store.suspend(pending)
+    barrier = Barrier(2)
+
+    def submit(choice):
+        barrier.wait(timeout=5)
+        try:
+            return store.decide(
+                "test", key, actor="reviewer", reviewers=frozenset({"reviewer"}), outcome=choice
+            )
+        except ValueError as exc:
+            if str(exc) != "already decided":
+                raise
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        outcomes = list(workers.map(submit, ["approved", "rejected"]))
+    assert outcomes.count(None) == 1
+    assert not store.waiting("test")
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT outcome FROM decisions").fetchall() == [
+            (next(o for o in outcomes if o),)
+        ]
