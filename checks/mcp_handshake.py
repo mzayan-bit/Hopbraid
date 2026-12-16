@@ -8,6 +8,9 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.server.fastmcp import FastMCP
 
+from hopbraid.adapters.mcp import mcp_read
+from hopbraid.adapters.registry import Registry
+
 server = FastMCP("hopbraid-local-check")
 
 
@@ -27,11 +30,16 @@ async def check() -> None:
         ClientSession(reader, writer) as client,
     ):
         info = await client.initialize()
-        tools = await client.list_tools()
-        if [t.name for t in tools.tools] != ["identity"]:
-            raise RuntimeError("unexpected tool list")
-        result = await client.call_tool("identity", {"record": 42})
-        if result.isError or result.structuredContent != {"result": 42}:
+        registry = Registry("lab")
+        cap = registry.register(
+            await mcp_read(
+                client, workspace="lab", provider="fixture", operation="identity", permission="read"
+            )
+        )
+        result = await registry.call(
+            cap.capability_id, cap.revision, {"record": 42}, grants=frozenset({"read"})
+        )
+        if result != {"result": 42}:
             raise RuntimeError("unexpected response")
         print("Local MCP verified", info.protocolVersion)
 
