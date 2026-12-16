@@ -23,3 +23,7 @@ check-core:
 .PHONY: check-route
 check-route:
 	uv run --locked --extra mcp python -m research.local_route
+
+.PHONY: check-boundary
+check-boundary:
+	uv run --locked python -I checks/network_boundary.py

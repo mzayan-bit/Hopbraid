@@ -29,3 +29,9 @@ The last two commands require Ollama and their respective preinstalled models. S
 Run `make check-core` to install the locked package into a temporary environment without development, web or MCP dependencies. It checks JSON round trips and rejects unknown wire versions away from the source checkout.
 
 Run `make workbench` with Node 24 to build the [contract explorer](workbench/README.md) from the Python schemas. See [the research controls](research/README.md) for the synthetic record example.
+
+## Local execution boundaries
+
+`make check-route` exercises a scripted local MCP → Python → OpenAPI investigation against [synthetic data](research/README.md). It needs a loopback listener and the MCP extra.
+
+`make check-boundary` is a macOS experiment using sandbox-exec. A local TCP receiver must see the positive control before and after two independently launched network-denied processes. All four processes validate a local Hopbraid record. A missing sandbox or a failed control invalidates the test. This only checks the tested Python process against the local receiver. The workbench, model runner and all transport paths have not been certified offline.
