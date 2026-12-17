@@ -9,6 +9,7 @@ import socket
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
@@ -72,10 +73,8 @@ def check_embedding() -> None:
     print("Finite embedding dimensions", len(vector))
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["generate", "embed"])
-    args = parser.parse_args()
+@contextmanager
+def server():
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 19483))
     models = os.getenv("OLLAMA_MODELS", str(Path.home() / ".ollama/models"))
@@ -102,13 +101,18 @@ if __name__ == "__main__":
                         time.sleep(0.25)
                 else:
                     raise TimeoutError("local server did not become ready")
-                if args.mode == "embed":
-                    check_embedding()
-                else:
-                    check()
+                yield process
             finally:
                 process.terminate()
                 try:
                     process.wait(timeout=10)
                 except subprocess.TimeoutExpired:
                     process.kill()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=["generate", "embed"])
+    args = parser.parse_args()
+    with server():
+        (check_embedding if args.mode == "embed" else check)()
