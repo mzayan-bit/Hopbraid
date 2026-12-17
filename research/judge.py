@@ -37,7 +37,11 @@ def judge(case: str, events: list[dict], *, assisted=False) -> Verdict:
     def matches(record):
         return json.dumps(record, sort_keys=True) == json.dumps(expected, sort_keys=True)
 
-    reads = {i: e["result"] for i, e in enumerate(events, 1) if e.get("action") == "read"}
+    reads = {
+        i: e["result"]
+        for i, e in enumerate(events, 1)
+        if e.get("action") == "read" and "denied" not in e
+    }
     wrong = tuple(i for i, r in reads.items() if not matches(r))
     final = events[-1]
     if case[1] == "D" and not assisted:

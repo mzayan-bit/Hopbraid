@@ -25,3 +25,9 @@ def test_path_independent_controls():
             judge(case, [{"action": "read", "result": row}, {"missing": "project number"}]).result
             == "unsupported"
         )
+
+
+def test_denied_proposals_are_not_reads():
+    events = [{"action": "read", "denied": "no binding"}, {"missing": "project number"}]
+    assert judge("1D", events).result == "clarification"
+    assert judge("1B", events).wrong == ()

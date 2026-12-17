@@ -19,7 +19,7 @@ def rss(pid):
     return sum(kb for child, parent, kb in rows if pid in (parent, child))
 
 
-def measure(folder):
+def measure(folder, skip=0):
     folder.mkdir(parents=True, exist_ok=False)
     db = folder / "traces.sqlite"
     with server() as proc:
@@ -35,27 +35,30 @@ def measure(folder):
             for i in range(3):
                 for v in ("ABCD", "BCDA", "CDAB")[i]:
                     case = f"{i + 1}{v}"
+                    if skip:
+                        skip -= 1
+                        continue
                     start = time.monotonic()
                     run = investigate(db, case)
                     seconds = time.monotonic() - start
                     memory = rss(proc.pid)
                     data = [r["data"] for r in playback(db, run)]
-                    outcome = judge(case, data)
                     row = {
                         "case": case,
                         "run": run,
                         "seconds": round(seconds, 3),
                         "rss_kib": memory,
-                        "result": outcome.result,
-                        "wrong": len(outcome.wrong),
                         "denied": sum("denied" in d for d in data),
                         **data[-1]["usage"],
                     }
                     print(json.dumps(row), file=ledger, flush=True)
-                    print(case, row["result"], seconds, flush=True)
+                    outcome = judge(case, data)
+                    print(case, outcome.result, seconds, flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
-    measure(parser.parse_args().directory)
+    parser.add_argument("--skip", type=int, choices=range(12), default=0)
+    args = parser.parse_args()
+    measure(args.directory, args.skip)
