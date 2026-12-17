@@ -1,0 +1,38 @@
+"""A local, synthetic investigation and historical event viewer."""
+
+import argparse
+import json
+from pathlib import Path
+
+from hopbraid.demo.engine import investigate
+from hopbraid.runtime.journal import playback
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="hopbraid")
+    parser.add_argument("--db", type=Path, default=Path("hopbraid.sqlite"))
+    parser.add_argument("--json", action="store_true")
+    subs = parser.add_subparsers(required=True, dest="command")
+    demo = subs.add_parser("demo")
+    demo.add_argument("case", choices=[str(i) + v for i in range(1, 9) for v in "ABCD"])
+    demo.add_argument("--control", action="store_true", help="scripted fixture without inference")
+    subs.add_parser("replay").add_argument("run")
+    args = parser.parse_args(argv)
+    run = (
+        args.run
+        if args.command == "replay"
+        else investigate(args.db, args.case, scripted=args.control)
+    )
+    rows = playback(args.db, run)
+    if args.json:
+        print(json.dumps(rows))
+    else:
+        config = rows[0]["data"]
+        print("SYNTHETIC", config["provider"], run)
+        print(config["source"]["goal"])
+        for row in rows:
+            e, data = row["event"], row["data"]
+            origin = data.get("citation", data.get("from"))
+            prefix = f"[{origin}] -> " if origin else ""
+            print(f"{prefix}[{e['sequence']}] {e['step']}", json.dumps(data, ensure_ascii=True))
+    return int(rows[-1]["event"]["kind"] == "failed")

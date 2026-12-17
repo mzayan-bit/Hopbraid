@@ -26,3 +26,6 @@ line-length = 100
 testpaths = ["tests"]
 addopts = "--strict-markers"
 pythonpath = ["."]
+
+[project.scripts]
+hopbraid = "hopbraid.cli:main"
