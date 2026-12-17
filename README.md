@@ -41,3 +41,17 @@ Run `make workbench` with Node 24 to build the [contract explorer](workbench/REA
 The SQLite checkpoint store persists pending operations with protected content references. Restoring a snapshot never invokes the operation. A trusted host supplies the reviewer set. Recording a decision does not dispatch the approved tool or guarantee exactly-once delivery. Current policy and pending external effects still require runtime checks.
 
 Run `make check-interrupt` for a separate, optional LangGraph SQLite comparison. It runs suspension, inspection and explicit resumption in three fresh interpreters, using a temporary database and synthetic receipt. The interrupted node begins twice, while the approved fixture effect runs once. Keep side effects after the review boundary. This check does not simulate a crash after an external write.
+
+## Inspect a synthetic investigation
+
+After `make check`, run the deterministic control. Copy the run ID printed on the first line into the replay command.
+
+```sh
+.venv/bin/hopbraid demo 1C --control
+.venv/bin/hopbraid replay RUN_ID
+.venv/bin/hopbraid demo 1D --control
+```
+
+The graph links source, mapping, issue and report by SQLite event sequence. In 1C the source reference 46 maps to project number 5. In 1D the control asks for the missing number. This demonstration stops there. Playback uses recorded events only. Place `--json` or `--db PATH` before the subcommand to inspect structured data or select a separate database.
+
+For model decisions, use a trusted local Ollama instance with qwen3:8b installed, started with `OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:19483 ollama serve`. Omit `--control`. Only use these synthetic fixtures. The demo has a fixed local provider and fixed read permissions. See the [development timing report](research/day03.md) for failure cases, accounting and replication.

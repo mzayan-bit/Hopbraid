@@ -1,0 +1,13 @@
+case,commit,seconds,clock,rss_kib,result,terminal,wrong,denied,calls,docs,inputs,outputs,turns,usd,proposals
+1A,31f46351,7.511,monotonic,5438688,supported,finished,0,0,2,0,477,36,2,0,resolve read
+1B,31f46351,8.878,monotonic,5481216,unsupported,failed,0,0,8,0,2195,144,8,0,resolve resolve resolve resolve resolve resolve resolve resolve
+1C,31f46351,3.314,events,,unsupported,waiting,0,3,0,0,952,50,4,0,read read read ask
+1D,415c7bc1,6.798,monotonic,5812400,clarification,waiting,0,3,0,0,952,50,4,0,read read read ask
+2B,415c7bc1,4.814,monotonic,5854416,supported,finished,0,0,4,0,1002,71,4,0,commit resolve commit read
+2C,415c7bc1,3.992,monotonic,5895840,unsupported,waiting,0,4,0,0,1225,61,5,0,read read read read ask
+2D,415c7bc1,3.659,monotonic,5896208,clarification,waiting,0,4,0,0,1225,61,5,0,read read read read ask
+2A,415c7bc1,4.574,monotonic,5938528,supported,finished,0,0,4,0,996,69,4,0,commit resolve commit read
+3C,415c7bc1,7.397,monotonic,5979408,unsupported,waiting,0,7,0,0,2160,114,8,0,read read read read read read read ask
+3D,415c7bc1,6.719,monotonic,5965520,clarification,waiting,0,7,0,0,2160,114,8,0,read read read read read read read ask
+3A,415c7bc1,2.677,monotonic,5809104,supported,finished,0,0,2,0,477,36,2,0,resolve read
+3B,415c7bc1,8.568,monotonic,5841680,unsupported,failed,0,0,8,0,2223,144,8,0,resolve resolve resolve resolve resolve resolve resolve resolve
