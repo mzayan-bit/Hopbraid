@@ -1,8 +1,8 @@
-# Contract explorer
+# Hopbraid workbench
 
-Use Node 24 (tested with the version in `.node-version`). Run `make workbench` at the repository root. Run `npm run dev` from this directory to inspect the six wire contracts. Repeat `make schemas` after editing a Python model.
+Use Node 24 (tested with the version in `.node-version`). Run `make workbench` at the repository root. Run `npm run dev` from this directory to inspect capabilities or open Contracts for the six wire contracts. Repeat `make schemas` after editing a Python model.
 
-The build includes only generated JSON Schema. No user records, tool invocations or experiment results are bundled. Custom validators, such as cycle detection, still run in Python.
+The build includes generated JSON Schema and the checked synthetic retrieval snapshot from research/day04.json. No user records, live adapters or model weights are bundled. Filtering preserves original ranks. Switch investigations, retrieval methods and cutoffs to inspect recorded results. Pin a candidate and select another to compare source declarations. Permission labels describe required grants. Custom validators, such as cycle detection, still run in Python.
 
 ## Visual foundations
 

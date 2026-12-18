@@ -23,6 +23,27 @@ try {
       });
       await page.goto("https://hopbraid.invalid");
       await page.getByRole("button").first().waitFor({timeout: 5000});
+      page.setDefaultTimeout(3500);
+      const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await fit();
+      assert.match(await page.getByRole("status").innerText(), /Missing prerequisite/);
+      await page.getByLabel("Retrieval").selectOption("Producers");
+      assert.match(await page.getByRole("status").innerText(), /reachable/);
+      await page.getByText("Pin to compare").click();
+      await page.getByLabel("Filter registry").fill("link_issue");
+      assert.deepEqual(await page.locator(".pair h3").allTextContents(), ["read_issue","link_issue"]);
+      await page.locator(".pair summary").first().click();
+      await fit();
+      await page.getByLabel("Filter registry").fill("unknown-tool");
+      assert.match(await page.getByRole("status").innerText(), /No matching/);
+      await page.getByLabel("Filter registry").fill("");
+      await page.getByLabel("Cutoff").selectOption("10");
+      await page.getByLabel("Investigation").selectOption("7");
+      await page.getByLabel("Retrieval").selectOption("Dense");
+      assert.equal(await page.locator(".results button").count(), 48);
+      await fit();
+      await page.getByRole("button",{name:"Contracts",exact:true}).click();
+      await page.getByRole("button",{name:"Contracts",exact:true}).focus();
       for (const [name, schema] of Object.entries(catalog)) {
         await page.keyboard.press("Tab");
         assert.equal(await page.locator(":focus").innerText(), name);
