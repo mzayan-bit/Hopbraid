@@ -11,6 +11,7 @@ check-mcp:
 
 .PHONY: schemas workbench
 schemas:
+	uv run --locked python -m research.explorer > workbench/src/retrieval.generated.json
 	uv run --locked python -I -m hopbraid.contracts.export > workbench/src/catalog.generated.json
 
 workbench: schemas

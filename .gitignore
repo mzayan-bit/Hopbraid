@@ -25,3 +25,4 @@ artifacts/
 credentials/
 secrets/
 workbench/src/catalog.generated.json
+workbench/src/retrieval.generated.json
