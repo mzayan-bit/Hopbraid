@@ -40,3 +40,34 @@ summary { padding: 16px 0; }
   nav .label { width: 100%; }
   th, td { padding: 8px 4px; }
 }
+
+.explore { max-width: 1120px; margin: auto; padding: 24px; }
+.controls, .split, .pair { display: grid; gap: 20px; }
+.controls { grid-template-columns: minmax(0,1fr) 160px 92px; margin-block: 20px; }
+.split { grid-template-columns: minmax(240px, 32%) minmax(0,1fr); gap: 32px; }
+.pair { grid-template-columns: repeat(auto-fit,minmax(min(208px,100%),1fr)); }
+.explore label { font-size: 14px; color: var(--muted); }
+select, input { display: block; width: 100%; min-width: 0; padding: 10px; margin-top: 5px;
+  font: 15px system-ui; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.controls label, .split section, .pair > * { min-width: 0; overflow-wrap: anywhere; }
+.ribbon { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 24px; background: var(--wash);
+  color: var(--active); padding: 14px; font-size: 14px; border-left: 3px solid currentColor; }
+.ribbon code, .pin { margin-left: auto; }
+.pin { display: block; border: 1px solid var(--line); padding: 8px 14px; }
+.results { max-height: 55vh; overflow: auto; }
+.results button, .results small { display: block; width: 100%; }
+.results small, .contract small { color: var(--muted); }
+.results code { white-space: pre-wrap; }
+.notice, .gap { padding-block: 12px; color: var(--active); font-weight: 600; }
+.gap { color: var(--pending); }
+.contract { border-top: 1px solid var(--line); }
+.contract h3 { margin-block: 4px; font: 600 20px ui-monospace, monospace; }
+.contract .label { margin-top: 20px; }
+@media(max-width: 760px) {
+  .explore { padding: 16px; }
+  .controls { grid-template-columns: minmax(0,1fr) 90px; }
+  .controls label:first-child { grid-column: 1/-1; }
+  .split { grid-template-columns: minmax(0,1fr); }
+  .results { max-height: 28vh; }
+  .ribbon code { margin-left: 0; }
+}

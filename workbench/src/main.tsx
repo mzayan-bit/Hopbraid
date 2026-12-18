@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import catalog from "./catalog.generated.json";
 import "./style.css";
+import { Explorer } from "./Explorer";
 
 type Name = keyof typeof catalog;
 type Field = {
@@ -22,6 +23,7 @@ function describe(field: Field): string {
 }
 
 function Catalog() {
+  const [explore,toggle]=useState(true);
   const [active, select] = useState<Name>("Capability");
   const schema = catalog[active];
   const fields = Object.entries<Field>(schema.properties);
@@ -33,9 +35,10 @@ function Catalog() {
           <path d="M1 26H8C20 26 22 6 34 6H41" stroke="var(--pending)" />
           <circle cx="21" cy="16" r="4" fill="var(--paper)" stroke="var(--active)" />
         </svg>
-        <strong>Hopbraid</strong><span> / </span> Contract explorer
+        <strong>Hopbraid</strong><span> / </span> <button aria-pressed={explore} onClick={()=>toggle(true)}>Capabilities</button>
+        <button aria-pressed={!explore} onClick={()=>toggle(false)}>Contracts</button>
       </header>
-      <main>
+      {explore ? <Explorer/> : <main>
         <nav aria-label="Record types">
           <div className="label">Python contracts</div>
           {(Object.keys(catalog) as Name[]).map(name =>
@@ -62,7 +65,7 @@ function Catalog() {
             <pre>{JSON.stringify(schema, null, 2)}</pre>
           </details>
         </article>
-      </main>
+      </main>}
     </>
   );
 }
