@@ -55,3 +55,7 @@ After `make check`, run the deterministic control. Copy the run ID printed on th
 The graph links source, mapping, issue and report by SQLite event sequence. In 1C the source reference 46 maps to project number 5. In 1D the control asks for the missing number. This demonstration stops there. Playback uses recorded events only. Place `--json` or `--db PATH` before the subcommand to inspect structured data or select a separate database.
 
 For model decisions, use a trusted local Ollama instance with qwen3:8b installed, started with `OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:19483 ollama serve`. Omit `--control`. Only use these synthetic fixtures. The demo has a fixed local provider and fixed read permissions. See the [development timing report](research/day03.md) for failure cases, accounting and replication.
+
+## Explore retrieval
+
+Run `make workbench`, then `cd workbench && npm run dev` with Node 24. Capability Explorer compares four recorded rankings on a synthetic registry. Pin a tool to compare schemas. See the [retrieval screen and replication instructions](research/day04.md).
