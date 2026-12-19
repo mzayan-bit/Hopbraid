@@ -17,3 +17,15 @@ def test_real_decoy_and_filtered_schema(tmp_path):
         rows = playback(db, run(db, "1C", arm, propose))
         assert judge("1C", [r["data"] for r in rows]).wrong == (3,)
         assert rows[2]["data"]["result"]["number"] == 46
+
+
+def test_balanced_cells():
+    import itertools
+
+    from research.opening import assignments
+
+    assert sorted(assignments()) == sorted(
+        itertools.product(
+            [f"{i}{v}" for i in range(1, 9) for v in "ABCD"], ["simple", "schema", "docs"]
+        )
+    )
