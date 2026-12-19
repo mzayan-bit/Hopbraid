@@ -24,7 +24,8 @@ async def investigate(db: Path, goal: str, variant: str):
     service = fixture(case)
     brief = service.brief
     direct = brief["namespace"] == "project"
-    catalog = service.catalog()
+    visible = "resolve" in brief["tools"]
+    catalog = brief["tools"] if visible else service.catalog()
     # Each edge is also the sole source of its argument at invocation time.
     edges = {
         "source": {},
@@ -33,10 +34,11 @@ async def investigate(db: Path, goal: str, variant: str):
         "summary": {"message": ("remote", "message")},
     }
     if not direct:
-        edges["discover"] = {"project": ("source", "project")}
+        if not visible:
+            edges["discover"] = {"project": ("source", "project")}
         edges["resolve"] = {
             "reference": ("source", "reference"),
-            "available": ("discover", "resolver"),
+            "available": ("source" if visible else "discover", "resolver"),
         }
     edges["read"] = {"number": ("source", "reference") if direct else ("resolve", "number")}
     edges["report"] = {"issue": ("read", "issue"), "revision": ("logs", "revision")}
@@ -50,7 +52,9 @@ async def investigate(db: Path, goal: str, variant: str):
             args = {name: deps[parent][field] for name, (parent, field) in edges[key].items()}
             arguments[key] = args
             if key == "source":
-                return {k: brief[k] for k in ("project", "reference", "revision", "namespace")}
+                return {k: brief[k] for k in ("project", "reference", "revision", "namespace")} | {
+                    "resolver": visible
+                }
             if key == "logs":
                 return {"revision": args["revision"]}
             if key == "remote":

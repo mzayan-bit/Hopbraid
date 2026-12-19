@@ -8,6 +8,7 @@ def test_real_source_and_denial(tmp_path):
     for variant in "ABCD":
         rows = asyncio.run(investigate(tmp_path / "runs.db", GOALS[0], variant))
         nodes = {r["event"]["step"]: r["data"] for r in rows}
+        assert ("discover" in nodes) == (variant in "CD")
         assert nodes["remote"]["status"] == "denied"
         assert nodes["summary"]["status"] == "blocked"
         assert nodes["logs"]["status"] == "completed"

@@ -59,3 +59,13 @@ For model decisions, use a trusted local Ollama instance with qwen3:8b installed
 ## Explore retrieval
 
 Run `make workbench`, then `cd workbench && npm run dev` with Node 24. Capability Explorer compares four recorded rankings on a synthetic registry. Pin a tool to compare schemas. See the [retrieval screen and replication instructions](research/day04.md).
+
+## Run Workflow Studio
+
+With Node 24, Python 3.11 and uv installed, run `make studio` from the repository root and open [the loopback workbench](http://127.0.0.1:19485). Use only synthetic goals. Stop with Ctrl+C. The Vite frontend alone displays recorded data and has no execution service.
+
+1. Inspect the [first model error](research/day05/README.md) in the timeline.
+2. Run the hidden-resolver control. Select the edge from resolve.number to the read input. Compare the returned number with the recorded argument. Select the remote branch to see the policy denial.
+3. Select Replay journal to load the same run from local SQLite. Try Missing evidence to see unresolved and blocked steps while the independent log branch completes.
+
+The server matches keywords to eight synthetic goals. It returns the completed event stream or a waiting snapshot. It has no user authentication, arbitrary tool execution or live model dispatch. Keep it on loopback. The transfer guard trusts host classification and applies to configured routes only. This demo does not certify offline isolation. Local journals live in artifacts/studio.sqlite.

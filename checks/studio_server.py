@@ -14,6 +14,8 @@ DB = ROOT / "artifacts/studio.sqlite"
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 5
+
     def allowed(self):
         host = f"127.0.0.1:{self.server.server_port}"
         return (
@@ -65,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 return self.send_error(400)
             if "run" in data:
-                if not isinstance(data["run"], str):
+                if not isinstance(data["run"], str) or not DB.is_file():
                     return self.send_error(400)
                 rows = playback(DB, data["run"])
             else:

@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { chromium } from "playwright-core";
+
+const server = spawn("../.venv/bin/python", ["-I","../checks/studio_server.py"], {
+  stdio:["ignore","pipe","inherit"]
+});
+const url="http://127.0.0.1:19485";
+let browser;
+try {
+  const ready=await Promise.race([
+    once(server.stdout,"data"),
+    once(server,"exit").then(()=>{throw Error("Studio startup failed");})
+  ]);
+  assert.equal(ready[0].toString().trim(),url);
+  assert.equal((await fetch(url+"/api/studio",{method:"POST"})).status,403);
+  assert.equal((await fetch(url+"/api/studio",{method:"POST",headers:{"X-Hopbraid":"studio",Origin:"https://example.invalid"}})).status,403);
+  browser=await chromium.launch({channel:"chrome",args:["--disable-background-networking","--disable-sync"]});
+  const errors=[];
+  for (const width of [390,768,1440]) {
+    for (const colorScheme of ["light","dark"]) {
+      const page=await browser.newPage({viewport:{width,height:980},colorScheme});
+      page.setDefaultTimeout(4000);
+      page.on("pageerror",e=>errors.push(e.message));
+      await page.route("**/*",route=>new URL(route.request().url()).origin===url?route.continue():route.abort());
+      await page.goto(url);
+      const button=name=>page.getByRole("button",{name,exact:true});
+      const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.getByLabel("Investigation goal").fill("deployment owner");
+      await button("Run control").click();
+      await button("resolve.number → number").waitFor();
+      await page.locator(".wires path").first().waitFor({state:"attached"});
+      await fit();
+      await button("resolve.number → number").click();
+      assert.deepEqual(await page.locator(".binding pre").allTextContents().then(values=>values.map(v=>JSON.parse(v))),[5,{number:5}]);
+      assert.match(await page.locator(".timeline [aria-pressed=true]").innerText(),/resolve/);
+      await page.locator('[data-step="remote"]').click();
+      assert.match(await page.locator(".proof").innerText(),/policy denied/);
+      assert.equal(await page.locator('[data-step="summary"]').getAttribute("data-state"),"blocked");
+      const digest=async()=>JSON.parse(await page.locator(".proof details pre").textContent()).run_id;
+      const run=await digest();
+      await button("Replay journal").click();
+      await page.getByText(/Historical replay/).waitFor();
+      assert.equal(await digest(),run);
+      await page.getByLabel("Fixture").selectOption("D");
+      await button("Run control").click();
+      await page.locator('[data-step="resolve"][data-state="unresolved"]').waitFor();
+      assert.equal(await page.locator('[data-step="read"]').getAttribute("data-state"),"blocked");
+      assert.equal(await page.locator('[data-step="logs"]').getAttribute("data-state"),"completed");
+      await fit();
+      await page.close();
+      console.log(width,colorScheme,"Studio passed");
+    }
+  }
+  assert.deepEqual(errors,[]);
+} finally {
+  server.kill();
+  await browser?.close();
+}

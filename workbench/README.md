@@ -9,3 +9,7 @@ The build includes generated JSON Schema and the checked synthetic retrieval sna
 Use 4 px spacing increments, system type and monospace identifiers. Teal indicates selection, amber pending evidence and red failure. Include a text or shape cue as well. Support keyboard navigation, responsive panels and both system themes. Avoid remote assets.
 
 With Chrome installed, run `npm run check` here to test the built UI against the exported catalog in both themes at three viewport widths. The test fulfills page requests from local files.
+
+## Studio integration test
+
+From the root, build with `make workbench`. With port 19485 free, run `cd workbench && node studio-check.mjs`. This starts the synthetic server, checks origin rejection and actual recorded calls in Chrome, then shuts down the server. It creates local synthetic runs. Use `node check.mjs` separately for the static replay, Explorer and Contracts checks.
