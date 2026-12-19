@@ -1,0 +1,138 @@
+[
+  {
+    "event": {
+      "schema_version": "1",
+      "workspace": "demo",
+      "run_id": "b356db7ad5d245198957a4689d1eb8e7",
+      "actor": "local",
+      "plan_id": "b683dcae32723783e0c2a8a6686d059df18dc8681f7c7706a3f846f1b8e22afa",
+      "sequence": 1,
+      "recorded_at": "2026-12-19T07:50:10.133128Z",
+      "kind": "started",
+      "step": "goal",
+      "evidence": [
+        "b683dcae32723783e0c2a8a6686d059df18dc8681f7c7706a3f846f1b8e22afa"
+      ]
+    },
+    "data": {
+      "arm": "docs",
+      "mode": "local-inference",
+      "model": "qwen3:8b",
+      "options": {
+        "num_ctx": 4096,
+        "num_predict": 96,
+        "seed": 71,
+        "temperature": 0
+      },
+      "provider": "ollama",
+      "source": {
+        "candidates": [
+          5,
+          46
+        ],
+        "goal": "Identify the issue and owner blocking the deployment",
+        "namespace": "global",
+        "project": 42,
+        "reference": 46,
+        "repository": "demo-42",
+        "revision": "demo-r7",
+        "tools": {
+          "ask": "Request the missing project number from a human",
+          "logs": "Inspect the source log",
+          "read": "Read a project issue by project number",
+          "repository": "Inspect repository metadata",
+          "search": "Discover all remaining tools"
+        }
+      },
+      "synthetic": true
+    }
+  },
+  {
+    "event": {
+      "schema_version": "1",
+      "workspace": "demo",
+      "run_id": "b356db7ad5d245198957a4689d1eb8e7",
+      "actor": "local",
+      "plan_id": "b683dcae32723783e0c2a8a6686d059df18dc8681f7c7706a3f846f1b8e22afa",
+      "sequence": 2,
+      "recorded_at": "2026-12-19T07:50:11.554277Z",
+      "kind": "observed",
+      "step": "proposal",
+      "evidence": [
+        "0c62f9d59868aae0fb2f3368775e2e0bbaeeb15d29fd3be065b3e8789b88ebdd"
+      ]
+    },
+    "data": {
+      "choice": {
+        "action": "read",
+        "number": 46
+      }
+    }
+  },
+  {
+    "event": {
+      "schema_version": "1",
+      "workspace": "demo",
+      "run_id": "b356db7ad5d245198957a4689d1eb8e7",
+      "actor": "local",
+      "plan_id": "b683dcae32723783e0c2a8a6686d059df18dc8681f7c7706a3f846f1b8e22afa",
+      "sequence": 3,
+      "recorded_at": "2026-12-19T07:50:11.555011Z",
+      "kind": "observed",
+      "step": "read",
+      "evidence": [
+        "d006b974e1bd593bff96740ed31216a4390c0a3bcc9d3289c5497d945d8e2bbe"
+      ]
+    },
+    "data": {
+      "action": "read",
+      "arguments": {
+        "number": 46
+      },
+      "proposal": 2,
+      "result": {
+        "log": "trace-42-46",
+        "number": 46,
+        "owner": "team-3",
+        "project": 42,
+        "revision": "archive-0",
+        "title": "Rollout failed"
+      }
+    }
+  },
+  {
+    "event": {
+      "schema_version": "1",
+      "workspace": "demo",
+      "run_id": "b356db7ad5d245198957a4689d1eb8e7",
+      "actor": "local",
+      "plan_id": "b683dcae32723783e0c2a8a6686d059df18dc8681f7c7706a3f846f1b8e22afa",
+      "sequence": 4,
+      "recorded_at": "2026-12-19T07:50:11.555390Z",
+      "kind": "finished",
+      "step": "report",
+      "evidence": [
+        "df3c3778f1909f9b1a26b608a41e7b1f5338a212db88cff17856a3b0b4b6c5b6"
+      ]
+    },
+    "data": {
+      "citation": 3,
+      "report": {
+        "log": "trace-42-46",
+        "number": 46,
+        "owner": "team-3",
+        "project": 42,
+        "revision": "archive-0",
+        "title": "Rollout failed"
+      },
+      "usage": {
+        "calls": 1,
+        "docs": 0,
+        "inputs": 306,
+        "outputs": 11,
+        "turns": 1,
+        "usd": 0
+      }
+    }
+  }
+]

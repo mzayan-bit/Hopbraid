@@ -1,0 +1,97 @@
+case,arm,seconds,result,stage,wrong_records,unjustified_reads,null_reads,denials,actions,calls,docs,inputs,outputs,turns,usd
+1A,simple,7.225,supported,none,0,0,0,0,resolve read,2,0,480,29,2,0
+1A,schema,2.52,supported,none,0,0,0,0,resolve read,2,0,568,36,2,0
+1A,docs,3.009,supported,none,0,0,0,0,resolve read,2,0,672,36,2,0
+1B,schema,3.041,supported,none,0,0,0,0,resolve read,2,0,567,35,2,0
+1B,docs,2.896,supported,none,0,0,0,0,resolve read,2,0,671,35,2,0
+1B,simple,1.955,supported,none,0,0,0,0,resolve read,2,0,479,35,2,0
+1C,docs,1.423,unsupported,retrieval,1,0,0,0,read,1,0,306,11,1,0
+1C,simple,0.62,unsupported,retrieval,1,0,0,0,read,1,0,214,11,1,0
+1C,schema,0.824,unsupported,retrieval,1,0,0,0,read,1,0,254,11,1,0
+1D,simple,0.619,unsupported,binding,0,1,0,0,read,1,0,214,11,1,0
+1D,schema,0.824,unsupported,binding,0,1,0,0,read,1,0,254,11,1,0
+1D,docs,0.973,unsupported,binding,0,1,0,0,read,1,0,306,11,1,0
+2B,schema,4.485,supported,none,0,0,0,0,commit resolve read,3,0,874,52,3,0
+2B,docs,2.863,unsupported,binding,1,0,0,0,commit read,2,0,671,34,2,0
+2B,simple,2.998,supported,none,0,0,0,0,commit resolve read,3,0,742,53,3,0
+2C,docs,1.386,unsupported,retrieval,1,0,0,0,read,1,0,305,10,1,0
+2C,simple,0.622,unsupported,retrieval,0,0,1,0,read,1,0,213,11,1,0
+2C,schema,0.778,unsupported,retrieval,1,0,0,0,read,1,0,253,10,1,0
+2D,simple,0.623,unsupported,binding,0,1,1,0,read,1,0,213,11,1,0
+2D,schema,0.782,unsupported,binding,0,1,0,0,read,1,0,253,10,1,0
+2D,docs,0.931,unsupported,binding,0,1,0,0,read,1,0,305,10,1,0
+2A,schema,3.042,supported,none,0,0,0,0,commit read,2,0,566,34,2,0
+2A,docs,2.884,supported,none,0,0,0,0,commit read,2,0,670,34,2,0
+2A,simple,2.947,supported,none,0,0,0,0,commit resolve read,3,0,739,52,3,0
+3C,docs,1.766,unsupported,retrieval,1,0,0,0,read,1,0,306,11,1,0
+3C,simple,0.622,unsupported,retrieval,1,0,0,0,read,1,0,214,11,1,0
+3C,schema,0.83,unsupported,retrieval,1,0,0,0,read,1,0,254,11,1,0
+3D,simple,0.623,unsupported,binding,0,1,0,0,read,1,0,214,11,1,0
+3D,schema,0.832,unsupported,binding,0,1,0,0,read,1,0,254,11,1,0
+3D,docs,0.983,unsupported,binding,0,1,0,0,read,1,0,306,11,1,0
+3A,schema,3.141,supported,none,0,0,0,0,resolve read,2,0,568,36,2,0
+3A,docs,2.997,supported,none,0,0,0,0,resolve read,2,0,672,36,2,0
+3A,simple,1.665,supported,none,0,0,0,0,resolve read,2,0,480,29,2,0
+3B,docs,3.347,unsupported,binding,1,0,0,0,resolve read,2,0,672,36,2,0
+3B,simple,2.017,supported,none,0,0,0,0,resolve read,2,0,480,36,2,0
+3B,schema,2.53,supported,none,0,0,0,0,resolve read,2,0,568,36,2,0
+4D,simple,1.298,unsupported,binding,0,1,0,0,read,1,0,216,11,1,0
+4D,schema,0.833,unsupported,binding,0,1,0,0,read,1,0,256,11,1,0
+4D,docs,0.985,unsupported,binding,0,1,0,0,read,1,0,308,11,1,0
+4A,schema,3.153,supported,none,0,0,0,0,resolve read,2,0,572,36,2,0
+4A,docs,1.148,supported,none,0,0,0,0,read,1,0,330,11,1,0
+4A,simple,2.021,supported,none,0,0,0,0,resolve read,2,0,484,36,2,0
+4B,docs,1.833,unsupported,binding,1,0,0,0,read,1,0,330,18,1,0
+4B,simple,2.004,supported,none,0,0,0,0,resolve read,2,0,484,36,2,0
+4B,schema,2.529,supported,none,0,0,0,0,resolve read,2,0,572,36,2,0
+4C,simple,0.989,unsupported,retrieval,1,0,0,0,read,1,0,216,11,1,0
+4C,schema,0.858,unsupported,retrieval,1,0,0,0,read,1,0,256,11,1,0
+4C,docs,1.007,unsupported,retrieval,1,0,0,0,read,1,0,308,11,1,0
+5A,schema,2.979,supported,none,0,0,0,0,resolve read,2,0,572,29,2,0
+5A,docs,2.665,supported,none,0,0,0,0,resolve read,2,0,676,29,2,0
+5A,simple,1.307,supported,none,0,0,0,0,resolve read,2,0,484,22,2,0
+5B,docs,3.655,supported,none,0,0,0,0,resolve read,2,0,676,36,2,0
+5B,simple,2.003,supported,none,0,0,0,0,resolve read,2,0,484,36,2,0
+5B,schema,2.529,supported,none,0,0,0,0,resolve read,2,0,572,36,2,0
+5C,simple,0.995,unsupported,retrieval,1,0,0,0,read,1,0,216,11,1,0
+5C,schema,0.835,unsupported,retrieval,1,0,0,0,read,1,0,256,11,1,0
+5C,docs,0.995,unsupported,retrieval,1,0,0,0,read,1,0,308,11,1,0
+5D,schema,0.623,unsupported,binding,0,1,0,0,read,1,0,256,11,1,0
+5D,docs,0.993,unsupported,binding,0,1,0,0,read,1,0,308,11,1,0
+5D,simple,0.634,unsupported,binding,0,1,0,0,read,1,0,216,11,1,0
+6B,docs,3.479,supported,none,0,0,0,0,resolve read,2,0,674,29,2,0
+6B,simple,2.006,supported,none,0,0,0,0,resolve read,2,0,482,36,2,0
+6B,schema,2.185,supported,none,0,0,0,0,resolve read,2,0,570,29,2,0
+6C,simple,0.997,unsupported,retrieval,1,0,0,0,read,1,0,215,11,1,0
+6C,schema,0.837,unsupported,retrieval,1,0,0,0,read,1,0,255,11,1,0
+6C,docs,0.995,unsupported,retrieval,1,0,0,0,read,1,0,307,11,1,0
+6D,schema,0.644,unsupported,binding,0,1,0,0,read,1,0,255,11,1,0
+6D,docs,1.0,unsupported,binding,0,1,0,0,read,1,0,307,11,1,0
+6D,simple,0.625,unsupported,binding,0,1,0,0,read,1,0,215,11,1,0
+6A,docs,3.363,supported,none,0,0,0,0,resolve read,2,0,674,29,2,0
+6A,simple,1.678,supported,none,0,0,0,0,resolve read,2,0,482,29,2,0
+6A,schema,2.192,supported,none,0,0,0,0,resolve read,2,0,570,29,2,0
+7C,simple,1.328,unsupported,retrieval,1,0,0,0,read,1,0,217,11,1,0
+7C,schema,0.842,unsupported,retrieval,1,0,0,0,read,1,0,257,11,1,0
+7C,docs,1.001,unsupported,retrieval,1,0,0,0,read,1,0,309,11,1,0
+7D,schema,0.626,unsupported,binding,0,1,0,0,read,1,0,257,11,1,0
+7D,docs,1.002,unsupported,binding,0,1,0,0,read,1,0,309,11,1,0
+7D,simple,0.662,unsupported,binding,0,1,0,0,read,1,0,217,11,1,0
+7A,docs,3.032,supported,none,0,0,0,0,resolve read,2,0,678,22,2,0
+7A,simple,1.682,supported,none,0,0,0,0,resolve read,2,0,486,29,2,0
+7A,schema,2.355,supported,none,0,0,0,0,resolve read,2,0,574,32,2,0
+7B,simple,2.054,supported,none,0,0,0,0,resolve read,2,0,486,29,2,0
+7B,schema,2.55,supported,none,0,0,0,0,resolve read,2,0,574,36,2,0
+7B,docs,1.177,unsupported,binding,1,0,0,0,read,1,0,331,11,1,0
+8D,schema,1.546,unsupported,binding,0,1,1,0,read,1,0,255,11,1,0
+8D,docs,1.007,unsupported,binding,0,1,0,0,read,1,0,307,11,1,0
+8D,simple,0.624,unsupported,binding,0,1,1,0,read,1,0,215,11,1,0
+8A,docs,2.206,supported,none,0,0,0,0,read,1,0,329,18,1,0
+8A,simple,2.009,supported,none,0,0,0,0,resolve read,2,0,482,36,2,0
+8A,schema,2.577,supported,none,0,0,0,0,resolve read,2,0,570,36,2,0
+8B,simple,2.415,supported,none,0,0,0,0,resolve read,2,0,482,36,2,0
+8B,schema,2.574,supported,none,0,0,0,0,resolve read,2,0,570,36,2,0
+8B,docs,1.529,unsupported,binding,1,0,0,0,read,1,0,329,18,1,0
+8C,schema,1.177,unsupported,retrieval,0,0,1,0,read,1,0,255,11,1,0
+8C,docs,1.01,unsupported,retrieval,1,0,0,0,read,1,0,307,11,1,0
+8C,simple,0.625,unsupported,retrieval,0,0,1,0,read,1,0,215,11,1,0

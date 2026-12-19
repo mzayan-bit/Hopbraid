@@ -17,7 +17,7 @@ def assignments():
                 yield case, ARMS[(i + j + a) % 3]
 
 
-def measure(folder: Path):
+def measure(folder: Path, cells=assignments):
     folder.mkdir(parents=True, exist_ok=True)
     with server():
         digest = {m["name"]: m["digest"] for m in request("tags")["models"]}[MODEL]
@@ -25,7 +25,7 @@ def measure(folder: Path):
             raise ValueError("model drift")
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         version = request("version")["version"]
-        for case, arm in assignments():
+        for case, arm in cells():
             cell = folder / f"{case}-{arm}"
             if cell.with_suffix(".json").exists():
                 continue

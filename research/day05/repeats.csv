@@ -1,0 +1,7 @@
+repeat,case,arm,seconds,result,stage,wrong_records,unjustified_reads,null_reads,denials,actions,calls,docs,inputs,outputs,turns,usd
+1,1C,simple,4.654,unsupported,retrieval,1,0,0,0,read,1,0,214,11,1,0
+1,3C,simple,1.31,unsupported,retrieval,1,0,0,0,read,1,0,214,11,1,0
+1,4C,simple,1.317,unsupported,retrieval,1,0,0,0,read,1,0,216,11,1,0
+2,1C,simple,2.412,unsupported,retrieval,1,0,0,0,read,1,0,214,11,1,0
+2,3C,simple,1.324,unsupported,retrieval,1,0,0,0,read,1,0,214,11,1,0
+2,4C,simple,1.328,unsupported,retrieval,1,0,0,0,read,1,0,216,11,1,0
