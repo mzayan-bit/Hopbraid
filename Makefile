@@ -32,3 +32,7 @@ check-boundary:
 .PHONY: check-interrupt
 check-interrupt:
 	LANGSMITH_TRACING=false uv run --no-project --python 3.11 --with langgraph==1.3.3 --with langgraph-checkpoint-sqlite==3.2.0 checks/interrupt_comparison.py
+
+.PHONY: studio
+studio: workbench
+	.venv/bin/python -I checks/studio_server.py

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import catalog from "./catalog.generated.json";
 import "./style.css";
+import { Studio } from "./Studio";
 import { Explorer } from "./Explorer";
 
 type Name = keyof typeof catalog;
@@ -23,7 +24,7 @@ function describe(field: Field): string {
 }
 
 function Catalog() {
-  const [explore,toggle]=useState(true);
+  const [view,toggle]=useState("studio");
   const [active, select] = useState<Name>("Capability");
   const schema = catalog[active];
   const fields = Object.entries<Field>(schema.properties);
@@ -35,10 +36,11 @@ function Catalog() {
           <path d="M1 26H8C20 26 22 6 34 6H41" stroke="var(--pending)" />
           <circle cx="21" cy="16" r="4" fill="var(--paper)" stroke="var(--active)" />
         </svg>
-        <strong>Hopbraid</strong><span> / </span> <button aria-pressed={explore} onClick={()=>toggle(true)}>Capabilities</button>
-        <button aria-pressed={!explore} onClick={()=>toggle(false)}>Contracts</button>
+        <strong>Hopbraid</strong><span> / </span> <button aria-pressed={view==="studio"} onClick={()=>toggle("studio")}>Studio</button>
+        <button aria-pressed={view==="explorer"} onClick={()=>toggle("explorer")}>Capabilities</button>
+        <button aria-pressed={view==="contracts"} onClick={()=>toggle("contracts")}>Contracts</button>
       </header>
-      {explore ? <Explorer/> : <main>
+      {view==="studio" ? <Studio/> : view==="explorer" ? <Explorer/> : <main>
         <nav aria-label="Record types">
           <div className="label">Python contracts</div>
           {(Object.keys(catalog) as Name[]).map(name =>

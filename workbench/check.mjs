@@ -26,6 +26,9 @@ try {
       page.setDefaultTimeout(3500);
       const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await fit();
+      assert.match(await page.locator(".proof").innerText(), /archive-0/);
+      await page.getByRole("button",{name:"Capabilities", exact:true}).click();
+      await fit();
       assert.match(await page.getByRole("status").innerText(), /Missing prerequisite/);
       await page.getByLabel("Retrieval").selectOption("Producers");
       assert.match(await page.getByRole("status").innerText(), /reachable/);
