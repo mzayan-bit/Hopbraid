@@ -86,3 +86,28 @@ class Effects(Checkpoints):
         if token is None:
             return None
         return send(token, body)
+
+    def cancel(self, workspace, key, *, actor, operators):
+        """After reservation, cancellation cannot assert the effect was prevented."""
+        if not actor.strip() or actor not in operators:
+            raise PermissionError("operator required")
+        with self._locked(workspace, key) as (db, p, last):
+            review = db.execute(
+                "SELECT outcome FROM decisions WHERE request_id=?", (key,)
+            ).fetchone()
+            if last is not None:
+                if last not in ("dispatching", "reconciling", "review"):
+                    return last
+                state = "cancel_requested"
+            elif review and review[0] != "approved":
+                return review[0]
+            else:
+                now = datetime.now(UTC)
+                state = "expired" if now >= p.expires_at else "cancelled"
+                if not review:
+                    db.execute(
+                        "INSERT INTO decisions VALUES(?,?,?,?)",
+                        (key, actor, state, now.isoformat()),
+                    )
+            self._event(db, key, actor, state)
+            return state
