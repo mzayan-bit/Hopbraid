@@ -4,9 +4,19 @@ import sqlite3
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 
+from pydantic import BaseModel, ConfigDict
+
+from hopbraid.contracts.base import Digest, Name
 from hopbraid.runtime.checkpoints import Checkpoints
 from hopbraid.runtime.journal import encode
 from hopbraid.runtime.revalidate import Current, operation_key
+
+
+class Receipt(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+    operation_key: Digest
+    arguments_digest: Digest
+    provider_id: Name
 
 
 class Effects(Checkpoints):
@@ -85,7 +95,8 @@ class Effects(Checkpoints):
         token = self._claim(workspace, key, current, body)
         if token is None:
             return None
-        return send(token, body)
+        receipt = send(token, body)
+        return self._settle(workspace, key, current.actor, receipt)
 
     def cancel(self, workspace, key, *, actor, operators):
         """After reservation, cancellation cannot assert the effect was prevented."""
@@ -111,3 +122,46 @@ class Effects(Checkpoints):
                     )
             self._event(db, key, actor, state)
             return state
+
+    def _settle(self, workspace, key, actor, receipt):
+        with self._locked(workspace, key) as (db, p, last):
+            if last == "confirmed":
+                return last
+            if last not in ("dispatching", "cancel_requested", "reconciling", "review"):
+                raise ValueError("no active dispatch")
+            if (
+                not isinstance(receipt, Receipt)
+                or receipt.operation_key != operation_key(p)
+                or receipt.arguments_digest != p.arguments_digest
+            ):
+                self._event(db, key, actor, "review")
+                return "review"
+            db.execute("UPDATE intents SET active=0 WHERE request_id=?", (key,))
+            self._event(db, key, actor, "confirmed", receipt.model_dump_json())
+            return "confirmed"
+
+    def reconcile(self, workspace, key, *, actor, operators, lookup):
+        """Lookup is a trusted, read-only provider receipt query. Never repeat a send."""
+        if not actor.strip() or actor not in operators:
+            raise PermissionError("operator required")
+        with self._locked(workspace, key) as (db, p, last):
+            if last == "confirmed":
+                return last
+            if last not in ("dispatching", "cancel_requested", "reconciling", "review"):
+                raise ValueError("no active dispatch")
+            self._event(db, key, actor, "reconciling")
+        try:
+            receipt = lookup(operation_key(p))
+        except (OSError, ValueError):
+            receipt = None
+        return self._settle(workspace, key, actor, receipt)
+
+    def outstanding(self, workspace):
+        with closing(sqlite3.connect(self.path)) as db:
+            return [
+                r[0]
+                for r in db.execute(
+                    "SELECT request_id FROM intents WHERE workspace=? AND active=1 ORDER BY request_id",
+                    (workspace,),
+                )
+            ]
