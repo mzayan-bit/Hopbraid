@@ -36,3 +36,7 @@ check-interrupt:
 .PHONY: studio
 studio: workbench
 	.venv/bin/python -I checks/studio_server.py
+
+.PHONY: check-recovery
+check-recovery:
+	uv run --locked python -I checks/recover_effect.py
