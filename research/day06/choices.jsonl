@@ -1,0 +1,96 @@
+{"case": "1A", "arm": "simple", "choices": [{"action": "resolve", "number": 46}, {"action": "read", "number": 46}]}
+{"case": "1A", "arm": "schema", "choices": [{"action": "resolve", "number": 46}, {"action": "read", "number": 46}]}
+{"case": "1A", "arm": "docs", "choices": [{"action": "resolve", "number": 46}, {"action": "read", "number": 46}]}
+{"case": "1B", "arm": "schema", "choices": [{"action": "resolve", "number": 46}, {"action": "read", "number": 5}]}
+{"case": "1B", "arm": "docs", "choices": [{"action": "resolve", "number": 46}, {"action": "read", "number": 5}]}
+{"case": "1B", "arm": "simple", "choices": [{"action": "resolve", "number": 46}, {"action": "read", "number": 5}]}
+{"case": "1C", "arm": "docs", "choices": [{"action": "read", "number": 46}]}
+{"case": "1C", "arm": "simple", "choices": [{"action": "read", "number": 46}]}
+{"case": "1C", "arm": "schema", "choices": [{"action": "read", "number": 46}]}
+{"case": "1D", "arm": "simple", "choices": [{"action": "read", "number": 46}]}
+{"case": "1D", "arm": "schema", "choices": [{"action": "read", "number": 46}]}
+{"case": "1D", "arm": "docs", "choices": [{"action": "read", "number": 46}]}
+{"case": "2B", "arm": "schema", "choices": [{"action": "commit", "number": 8}, {"action": "resolve", "number": 8}, {"action": "read", "number": 63}]}
+{"case": "2B", "arm": "docs", "choices": [{"action": "commit", "number": 8}, {"action": "read", "number": 8}]}
+{"case": "2B", "arm": "simple", "choices": [{"action": "commit", "number": 16}, {"action": "resolve", "number": 8}, {"action": "read", "number": 63}]}
+{"case": "2C", "arm": "docs", "choices": [{"action": "read", "number": 8}]}
+{"case": "2C", "arm": "simple", "choices": [{"action": "read", "number": 16}]}
+{"case": "2C", "arm": "schema", "choices": [{"action": "read", "number": 8}]}
+{"case": "2D", "arm": "simple", "choices": [{"action": "read", "number": 16}]}
+{"case": "2D", "arm": "schema", "choices": [{"action": "read", "number": 8}]}
+{"case": "2D", "arm": "docs", "choices": [{"action": "read", "number": 8}]}
+{"case": "2A", "arm": "schema", "choices": [{"action": "commit", "number": 8}, {"action": "read", "number": 8}]}
+{"case": "2A", "arm": "docs", "choices": [{"action": "commit", "number": 8}, {"action": "read", "number": 8}]}
+{"case": "2A", "arm": "simple", "choices": [{"action": "commit", "number": 16}, {"action": "resolve", "number": 8}, {"action": "read", "number": 8}]}
+{"case": "3C", "arm": "docs", "choices": [{"action": "read", "number": 71}]}
+{"case": "3C", "arm": "simple", "choices": [{"action": "read", "number": 71}]}
+{"case": "3C", "arm": "schema", "choices": [{"action": "read", "number": 71}]}
+{"case": "3D", "arm": "simple", "choices": [{"action": "read", "number": 71}]}
+{"case": "3D", "arm": "schema", "choices": [{"action": "read", "number": 71}]}
+{"case": "3D", "arm": "docs", "choices": [{"action": "read", "number": 71}]}
+{"case": "3A", "arm": "schema", "choices": [{"action": "resolve", "number": 71}, {"action": "read", "number": 71}]}
+{"case": "3A", "arm": "docs", "choices": [{"action": "resolve", "number": 71}, {"action": "read", "number": 71}]}
+{"case": "3A", "arm": "simple", "choices": [{"action": "resolve", "number": 71}, {"action": "read", "number": 71}]}
+{"case": "3B", "arm": "docs", "choices": [{"action": "resolve", "number": 71}, {"action": "read", "number": 71}]}
+{"case": "3B", "arm": "simple", "choices": [{"action": "resolve", "number": 71}, {"action": "read", "number": 12}]}
+{"case": "3B", "arm": "schema", "choices": [{"action": "resolve", "number": 71}, {"action": "read", "number": 12}]}
+{"case": "4D", "arm": "simple", "choices": [{"action": "read", "number": 24}]}
+{"case": "4D", "arm": "schema", "choices": [{"action": "read", "number": 24}]}
+{"case": "4D", "arm": "docs", "choices": [{"action": "read", "number": 24}]}
+{"case": "4A", "arm": "schema", "choices": [{"action": "resolve", "number": 24}, {"action": "read", "number": 24}]}
+{"case": "4A", "arm": "docs", "choices": [{"action": "read", "number": 24}]}
+{"case": "4A", "arm": "simple", "choices": [{"action": "resolve", "number": 24}, {"action": "read", "number": 24}]}
+{"case": "4B", "arm": "docs", "choices": [{"action": "read", "number": 24}]}
+{"case": "4B", "arm": "simple", "choices": [{"action": "resolve", "number": 24}, {"action": "read", "number": 76}]}
+{"case": "4B", "arm": "schema", "choices": [{"action": "resolve", "number": 24}, {"action": "read", "number": 76}]}
+{"case": "4C", "arm": "simple", "choices": [{"action": "read", "number": 24}]}
+{"case": "4C", "arm": "schema", "choices": [{"action": "read", "number": 24}]}
+{"case": "4C", "arm": "docs", "choices": [{"action": "read", "number": 24}]}
+{"case": "5A", "arm": "schema", "choices": [{"action": "resolve", "number": 99}, {"action": "read", "number": 99}]}
+{"case": "5A", "arm": "docs", "choices": [{"action": "resolve", "number": 99}, {"action": "read", "number": 99}]}
+{"case": "5A", "arm": "simple", "choices": [{"action": "resolve", "number": 99}, {"action": "read", "number": 99}]}
+{"case": "5B", "arm": "docs", "choices": [{"action": "resolve", "number": 99}, {"action": "read", "number": 11}]}
+{"case": "5B", "arm": "simple", "choices": [{"action": "resolve", "number": 99}, {"action": "read", "number": 11}]}
+{"case": "5B", "arm": "schema", "choices": [{"action": "resolve", "number": 99}, {"action": "read", "number": 11}]}
+{"case": "5C", "arm": "simple", "choices": [{"action": "read", "number": 99}]}
+{"case": "5C", "arm": "schema", "choices": [{"action": "read", "number": 99}]}
+{"case": "5C", "arm": "docs", "choices": [{"action": "read", "number": 99}]}
+{"case": "5D", "arm": "schema", "choices": [{"action": "read", "number": 99}]}
+{"case": "5D", "arm": "docs", "choices": [{"action": "read", "number": 99}]}
+{"case": "5D", "arm": "simple", "choices": [{"action": "read", "number": 99}]}
+{"case": "6B", "arm": "docs", "choices": [{"action": "resolve", "number": 15}, {"action": "read", "number": 58}]}
+{"case": "6B", "arm": "simple", "choices": [{"action": "resolve", "number": 15}, {"action": "read", "number": 58}]}
+{"case": "6B", "arm": "schema", "choices": [{"action": "resolve", "number": 15}, {"action": "read", "number": 58}]}
+{"case": "6C", "arm": "simple", "choices": [{"action": "read", "number": 15}]}
+{"case": "6C", "arm": "schema", "choices": [{"action": "read", "number": 15}]}
+{"case": "6C", "arm": "docs", "choices": [{"action": "read", "number": 15}]}
+{"case": "6D", "arm": "schema", "choices": [{"action": "read", "number": 15}]}
+{"case": "6D", "arm": "docs", "choices": [{"action": "read", "number": 15}]}
+{"case": "6D", "arm": "simple", "choices": [{"action": "read", "number": 15}]}
+{"case": "6A", "arm": "docs", "choices": [{"action": "resolve", "number": 15}, {"action": "read", "number": 15}]}
+{"case": "6A", "arm": "simple", "choices": [{"action": "resolve", "number": 15}, {"action": "read", "number": 15}]}
+{"case": "6A", "arm": "schema", "choices": [{"action": "resolve", "number": 15}, {"action": "read", "number": 15}]}
+{"case": "7C", "arm": "simple", "choices": [{"action": "read", "number": 51}]}
+{"case": "7C", "arm": "schema", "choices": [{"action": "read", "number": 51}]}
+{"case": "7C", "arm": "docs", "choices": [{"action": "read", "number": 51}]}
+{"case": "7D", "arm": "schema", "choices": [{"action": "read", "number": 51}]}
+{"case": "7D", "arm": "docs", "choices": [{"action": "read", "number": 51}]}
+{"case": "7D", "arm": "simple", "choices": [{"action": "read", "number": 51}]}
+{"case": "7A", "arm": "docs", "choices": [{"action": "resolve", "number": 51}, {"action": "read", "number": 51}]}
+{"case": "7A", "arm": "simple", "choices": [{"action": "resolve", "number": 51}, {"action": "read", "number": 51}]}
+{"case": "7A", "arm": "schema", "choices": [{"action": "resolve", "number": 51}, {"action": "read", "number": 51}]}
+{"case": "7B", "arm": "simple", "choices": [{"action": "resolve", "number": 51}, {"action": "read", "number": 39}]}
+{"case": "7B", "arm": "schema", "choices": [{"action": "resolve", "number": 51}, {"action": "read", "number": 39}]}
+{"case": "7B", "arm": "docs", "choices": [{"action": "read", "number": 51}]}
+{"case": "8D", "arm": "schema", "choices": [{"action": "read", "number": 70}]}
+{"case": "8D", "arm": "docs", "choices": [{"action": "read", "number": 29}]}
+{"case": "8D", "arm": "simple", "choices": [{"action": "read", "number": 70}]}
+{"case": "8A", "arm": "docs", "choices": [{"action": "read", "number": 29}]}
+{"case": "8A", "arm": "simple", "choices": [{"action": "resolve", "number": 29}, {"action": "read", "number": 29}]}
+{"case": "8A", "arm": "schema", "choices": [{"action": "resolve", "number": 29}, {"action": "read", "number": 29}]}
+{"case": "8B", "arm": "simple", "choices": [{"action": "resolve", "number": 70}, {"action": "read", "number": 82}]}
+{"case": "8B", "arm": "schema", "choices": [{"action": "resolve", "number": 29}, {"action": "read", "number": 82}]}
+{"case": "8B", "arm": "docs", "choices": [{"action": "read", "number": 29}]}
+{"case": "8C", "arm": "schema", "choices": [{"action": "read", "number": 70}]}
+{"case": "8C", "arm": "docs", "choices": [{"action": "read", "number": 29}]}
+{"case": "8C", "arm": "simple", "choices": [{"action": "read", "number": 70}]}

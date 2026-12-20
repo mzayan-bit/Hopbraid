@@ -1,0 +1,7 @@
+repeat,case,arm,seconds,result,stage,wrong_records,unjustified_reads,null_reads,denials,actions,calls,docs,inputs,outputs,turns,usd
+1,2B,docs,12.97,unsupported,binding,1,0,0,0,commit read,2,0,671,34,2,0
+1,3B,docs,13.218,unsupported,binding,1,0,0,0,resolve read,2,0,672,36,2,0
+1,4B,docs,7.675,unsupported,binding,1,0,0,0,read,1,0,330,18,1,0
+2,2B,docs,17.44,unsupported,binding,1,0,0,0,commit read,2,0,671,34,2,0
+2,3B,docs,13.841,unsupported,binding,1,0,0,0,resolve read,2,0,672,36,2,0
+2,4B,docs,7.61,unsupported,binding,1,0,0,0,read,1,0,330,18,1,0

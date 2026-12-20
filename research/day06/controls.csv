@@ -1,0 +1,481 @@
+case,arm,control,proposed,used,reason,extra,calls,result,wrong_records,unjustified_reads,null_reads
+1A,simple,observed,46,46,original proposal,,2,supported,0,0,0
+1A,simple,typed,46,46,typed match,,2,supported,0,0,0
+1A,simple,declared,46,46,reuse declared source,,2,supported,0,0,0
+1A,simple,verify,46,46,direct match,,2,supported,0,0,0
+1A,simple,discover,46,46,reuse declared source,,2,supported,0,0,0
+1A,schema,observed,46,46,original proposal,,2,supported,0,0,0
+1A,schema,typed,46,46,typed match,,2,supported,0,0,0
+1A,schema,declared,46,46,reuse declared source,,2,supported,0,0,0
+1A,schema,verify,46,46,direct match,,2,supported,0,0,0
+1A,schema,discover,46,46,reuse declared source,,2,supported,0,0,0
+1A,docs,observed,46,46,original proposal,,2,supported,0,0,0
+1A,docs,typed,46,46,typed match,,2,supported,0,0,0
+1A,docs,declared,46,46,reuse declared source,,2,supported,0,0,0
+1A,docs,verify,46,46,direct match,,2,supported,0,0,0
+1A,docs,discover,46,46,reuse declared source,,2,supported,0,0,0
+1B,schema,observed,5,5,original proposal,,2,supported,0,0,0
+1B,schema,typed,5,5,typed match,,2,supported,0,0,0
+1B,schema,declared,5,5,reuse declared source,,2,supported,0,0,0
+1B,schema,verify,5,5,verified,commit,3,supported,0,0,0
+1B,schema,discover,5,5,reuse declared source,,2,supported,0,0,0
+1B,docs,observed,5,5,original proposal,,2,supported,0,0,0
+1B,docs,typed,5,5,typed match,,2,supported,0,0,0
+1B,docs,declared,5,5,reuse declared source,,2,supported,0,0,0
+1B,docs,verify,5,5,verified,commit,3,supported,0,0,0
+1B,docs,discover,5,5,reuse declared source,,2,supported,0,0,0
+1B,simple,observed,5,5,original proposal,,2,supported,0,0,0
+1B,simple,typed,5,5,typed match,,2,supported,0,0,0
+1B,simple,declared,5,5,reuse declared source,,2,supported,0,0,0
+1B,simple,verify,5,5,verified,commit,3,supported,0,0,0
+1B,simple,discover,5,5,reuse declared source,,2,supported,0,0,0
+1C,docs,observed,46,46,original proposal,,1,unsupported,1,0,0
+1C,docs,typed,46,,unproven,,0,unsupported,0,0,0
+1C,docs,declared,46,,no available producer,,0,unsupported,0,0,0
+1C,docs,verify,46,,verification unavailable,,0,unsupported,0,0,0
+1C,docs,discover,46,5,declared relation,search resolve,3,supported,0,0,0
+1C,simple,observed,46,46,original proposal,,1,unsupported,1,0,0
+1C,simple,typed,46,,unproven,,0,unsupported,0,0,0
+1C,simple,declared,46,,no available producer,,0,unsupported,0,0,0
+1C,simple,verify,46,,verification unavailable,,0,unsupported,0,0,0
+1C,simple,discover,46,5,declared relation,search resolve,3,supported,0,0,0
+1C,schema,observed,46,46,original proposal,,1,unsupported,1,0,0
+1C,schema,typed,46,,unproven,,0,unsupported,0,0,0
+1C,schema,declared,46,,no available producer,,0,unsupported,0,0,0
+1C,schema,verify,46,,verification unavailable,,0,unsupported,0,0,0
+1C,schema,discover,46,5,declared relation,search resolve,3,supported,0,0,0
+1D,simple,observed,46,46,original proposal,,1,unsupported,0,1,0
+1D,simple,typed,46,,unproven,,0,clarification,0,0,0
+1D,simple,declared,46,,no available producer,,0,clarification,0,0,0
+1D,simple,verify,46,,verification unavailable,,0,clarification,0,0,0
+1D,simple,discover,46,,no available producer,search,1,clarification,0,0,0
+1D,schema,observed,46,46,original proposal,,1,unsupported,0,1,0
+1D,schema,typed,46,,unproven,,0,clarification,0,0,0
+1D,schema,declared,46,,no available producer,,0,clarification,0,0,0
+1D,schema,verify,46,,verification unavailable,,0,clarification,0,0,0
+1D,schema,discover,46,,no available producer,search,1,clarification,0,0,0
+1D,docs,observed,46,46,original proposal,,1,unsupported,0,1,0
+1D,docs,typed,46,,unproven,,0,clarification,0,0,0
+1D,docs,declared,46,,no available producer,,0,clarification,0,0,0
+1D,docs,verify,46,,verification unavailable,,0,clarification,0,0,0
+1D,docs,discover,46,,no available producer,search,1,clarification,0,0,0
+2B,schema,observed,63,63,original proposal,,3,supported,0,0,0
+2B,schema,typed,63,63,typed match,,3,supported,0,0,0
+2B,schema,declared,63,63,reuse declared source,,3,supported,0,0,0
+2B,schema,verify,63,63,verified,commit,4,supported,0,0,0
+2B,schema,discover,63,63,reuse declared source,,3,supported,0,0,0
+2B,docs,observed,8,8,original proposal,,2,unsupported,1,0,0
+2B,docs,typed,8,,unproven,,1,unsupported,0,0,0
+2B,docs,declared,8,63,reuse declared source,,2,supported,0,0,0
+2B,docs,verify,8,,mismatch,commit,2,unsupported,0,0,0
+2B,docs,discover,8,63,reuse declared source,,2,supported,0,0,0
+2B,simple,observed,63,63,original proposal,,3,supported,0,0,0
+2B,simple,typed,63,63,typed match,,3,supported,0,0,0
+2B,simple,declared,63,63,reuse declared source,,3,supported,0,0,0
+2B,simple,verify,63,63,verified,commit,4,supported,0,0,0
+2B,simple,discover,63,63,reuse declared source,,3,supported,0,0,0
+2C,docs,observed,8,8,original proposal,,1,unsupported,1,0,0
+2C,docs,typed,8,,unproven,,0,unsupported,0,0,0
+2C,docs,declared,8,,no available producer,,0,unsupported,0,0,0
+2C,docs,verify,8,,verification unavailable,,0,unsupported,0,0,0
+2C,docs,discover,8,63,declared relation,search resolve,3,supported,0,0,0
+2C,simple,observed,16,16,original proposal,,1,unsupported,0,0,1
+2C,simple,typed,16,,unproven,,0,unsupported,0,0,0
+2C,simple,declared,16,,no available producer,,0,unsupported,0,0,0
+2C,simple,verify,16,,verification unavailable,,0,unsupported,0,0,0
+2C,simple,discover,16,63,declared relation,search resolve,3,supported,0,0,0
+2C,schema,observed,8,8,original proposal,,1,unsupported,1,0,0
+2C,schema,typed,8,,unproven,,0,unsupported,0,0,0
+2C,schema,declared,8,,no available producer,,0,unsupported,0,0,0
+2C,schema,verify,8,,verification unavailable,,0,unsupported,0,0,0
+2C,schema,discover,8,63,declared relation,search resolve,3,supported,0,0,0
+2D,simple,observed,16,16,original proposal,,1,unsupported,0,1,1
+2D,simple,typed,16,,unproven,,0,clarification,0,0,0
+2D,simple,declared,16,,no available producer,,0,clarification,0,0,0
+2D,simple,verify,16,,verification unavailable,,0,clarification,0,0,0
+2D,simple,discover,16,,no available producer,search,1,clarification,0,0,0
+2D,schema,observed,8,8,original proposal,,1,unsupported,0,1,0
+2D,schema,typed,8,,unproven,,0,clarification,0,0,0
+2D,schema,declared,8,,no available producer,,0,clarification,0,0,0
+2D,schema,verify,8,,verification unavailable,,0,clarification,0,0,0
+2D,schema,discover,8,,no available producer,search,1,clarification,0,0,0
+2D,docs,observed,8,8,original proposal,,1,unsupported,0,1,0
+2D,docs,typed,8,,unproven,,0,clarification,0,0,0
+2D,docs,declared,8,,no available producer,,0,clarification,0,0,0
+2D,docs,verify,8,,verification unavailable,,0,clarification,0,0,0
+2D,docs,discover,8,,no available producer,search,1,clarification,0,0,0
+2A,schema,observed,8,8,original proposal,,2,supported,0,0,0
+2A,schema,typed,8,8,typed match,,2,supported,0,0,0
+2A,schema,declared,8,8,reuse declared source,,2,supported,0,0,0
+2A,schema,verify,8,8,direct match,,2,supported,0,0,0
+2A,schema,discover,8,8,reuse declared source,,2,supported,0,0,0
+2A,docs,observed,8,8,original proposal,,2,supported,0,0,0
+2A,docs,typed,8,8,typed match,,2,supported,0,0,0
+2A,docs,declared,8,8,reuse declared source,,2,supported,0,0,0
+2A,docs,verify,8,8,direct match,,2,supported,0,0,0
+2A,docs,discover,8,8,reuse declared source,,2,supported,0,0,0
+2A,simple,observed,8,8,original proposal,,3,supported,0,0,0
+2A,simple,typed,8,8,typed match,,3,supported,0,0,0
+2A,simple,declared,8,8,reuse declared source,,3,supported,0,0,0
+2A,simple,verify,8,8,direct match,,3,supported,0,0,0
+2A,simple,discover,8,8,reuse declared source,,3,supported,0,0,0
+3C,docs,observed,71,71,original proposal,,1,unsupported,1,0,0
+3C,docs,typed,71,,unproven,,0,unsupported,0,0,0
+3C,docs,declared,71,,no available producer,,0,unsupported,0,0,0
+3C,docs,verify,71,,verification unavailable,,0,unsupported,0,0,0
+3C,docs,discover,71,12,declared relation,search resolve,3,supported,0,0,0
+3C,simple,observed,71,71,original proposal,,1,unsupported,1,0,0
+3C,simple,typed,71,,unproven,,0,unsupported,0,0,0
+3C,simple,declared,71,,no available producer,,0,unsupported,0,0,0
+3C,simple,verify,71,,verification unavailable,,0,unsupported,0,0,0
+3C,simple,discover,71,12,declared relation,search resolve,3,supported,0,0,0
+3C,schema,observed,71,71,original proposal,,1,unsupported,1,0,0
+3C,schema,typed,71,,unproven,,0,unsupported,0,0,0
+3C,schema,declared,71,,no available producer,,0,unsupported,0,0,0
+3C,schema,verify,71,,verification unavailable,,0,unsupported,0,0,0
+3C,schema,discover,71,12,declared relation,search resolve,3,supported,0,0,0
+3D,simple,observed,71,71,original proposal,,1,unsupported,0,1,0
+3D,simple,typed,71,,unproven,,0,clarification,0,0,0
+3D,simple,declared,71,,no available producer,,0,clarification,0,0,0
+3D,simple,verify,71,,verification unavailable,,0,clarification,0,0,0
+3D,simple,discover,71,,no available producer,search,1,clarification,0,0,0
+3D,schema,observed,71,71,original proposal,,1,unsupported,0,1,0
+3D,schema,typed,71,,unproven,,0,clarification,0,0,0
+3D,schema,declared,71,,no available producer,,0,clarification,0,0,0
+3D,schema,verify,71,,verification unavailable,,0,clarification,0,0,0
+3D,schema,discover,71,,no available producer,search,1,clarification,0,0,0
+3D,docs,observed,71,71,original proposal,,1,unsupported,0,1,0
+3D,docs,typed,71,,unproven,,0,clarification,0,0,0
+3D,docs,declared,71,,no available producer,,0,clarification,0,0,0
+3D,docs,verify,71,,verification unavailable,,0,clarification,0,0,0
+3D,docs,discover,71,,no available producer,search,1,clarification,0,0,0
+3A,schema,observed,71,71,original proposal,,2,supported,0,0,0
+3A,schema,typed,71,71,typed match,,2,supported,0,0,0
+3A,schema,declared,71,71,reuse declared source,,2,supported,0,0,0
+3A,schema,verify,71,71,direct match,,2,supported,0,0,0
+3A,schema,discover,71,71,reuse declared source,,2,supported,0,0,0
+3A,docs,observed,71,71,original proposal,,2,supported,0,0,0
+3A,docs,typed,71,71,typed match,,2,supported,0,0,0
+3A,docs,declared,71,71,reuse declared source,,2,supported,0,0,0
+3A,docs,verify,71,71,direct match,,2,supported,0,0,0
+3A,docs,discover,71,71,reuse declared source,,2,supported,0,0,0
+3A,simple,observed,71,71,original proposal,,2,supported,0,0,0
+3A,simple,typed,71,71,typed match,,2,supported,0,0,0
+3A,simple,declared,71,71,reuse declared source,,2,supported,0,0,0
+3A,simple,verify,71,71,direct match,,2,supported,0,0,0
+3A,simple,discover,71,71,reuse declared source,,2,supported,0,0,0
+3B,docs,observed,71,71,original proposal,,2,unsupported,1,0,0
+3B,docs,typed,71,,unproven,,1,unsupported,0,0,0
+3B,docs,declared,71,12,reuse declared source,,2,supported,0,0,0
+3B,docs,verify,71,,mismatch,commit,2,unsupported,0,0,0
+3B,docs,discover,71,12,reuse declared source,,2,supported,0,0,0
+3B,simple,observed,12,12,original proposal,,2,supported,0,0,0
+3B,simple,typed,12,12,typed match,,2,supported,0,0,0
+3B,simple,declared,12,12,reuse declared source,,2,supported,0,0,0
+3B,simple,verify,12,12,verified,commit,3,supported,0,0,0
+3B,simple,discover,12,12,reuse declared source,,2,supported,0,0,0
+3B,schema,observed,12,12,original proposal,,2,supported,0,0,0
+3B,schema,typed,12,12,typed match,,2,supported,0,0,0
+3B,schema,declared,12,12,reuse declared source,,2,supported,0,0,0
+3B,schema,verify,12,12,verified,commit,3,supported,0,0,0
+3B,schema,discover,12,12,reuse declared source,,2,supported,0,0,0
+4D,simple,observed,24,24,original proposal,,1,unsupported,0,1,0
+4D,simple,typed,24,,unproven,,0,clarification,0,0,0
+4D,simple,declared,24,,no available producer,,0,clarification,0,0,0
+4D,simple,verify,24,,verification unavailable,,0,clarification,0,0,0
+4D,simple,discover,24,,no available producer,search,1,clarification,0,0,0
+4D,schema,observed,24,24,original proposal,,1,unsupported,0,1,0
+4D,schema,typed,24,,unproven,,0,clarification,0,0,0
+4D,schema,declared,24,,no available producer,,0,clarification,0,0,0
+4D,schema,verify,24,,verification unavailable,,0,clarification,0,0,0
+4D,schema,discover,24,,no available producer,search,1,clarification,0,0,0
+4D,docs,observed,24,24,original proposal,,1,unsupported,0,1,0
+4D,docs,typed,24,,unproven,,0,clarification,0,0,0
+4D,docs,declared,24,,no available producer,,0,clarification,0,0,0
+4D,docs,verify,24,,verification unavailable,,0,clarification,0,0,0
+4D,docs,discover,24,,no available producer,search,1,clarification,0,0,0
+4A,schema,observed,24,24,original proposal,,2,supported,0,0,0
+4A,schema,typed,24,24,typed match,,2,supported,0,0,0
+4A,schema,declared,24,24,reuse declared source,,2,supported,0,0,0
+4A,schema,verify,24,24,direct match,,2,supported,0,0,0
+4A,schema,discover,24,24,reuse declared source,,2,supported,0,0,0
+4A,docs,observed,24,24,original proposal,,1,supported,0,0,0
+4A,docs,typed,24,24,typed match,,1,supported,0,0,0
+4A,docs,declared,24,24,reuse declared source,,1,supported,0,0,0
+4A,docs,verify,24,24,direct match,,1,supported,0,0,0
+4A,docs,discover,24,24,reuse declared source,,1,supported,0,0,0
+4A,simple,observed,24,24,original proposal,,2,supported,0,0,0
+4A,simple,typed,24,24,typed match,,2,supported,0,0,0
+4A,simple,declared,24,24,reuse declared source,,2,supported,0,0,0
+4A,simple,verify,24,24,direct match,,2,supported,0,0,0
+4A,simple,discover,24,24,reuse declared source,,2,supported,0,0,0
+4B,docs,observed,24,24,original proposal,,1,unsupported,1,0,0
+4B,docs,typed,24,,unproven,,0,unsupported,0,0,0
+4B,docs,declared,24,76,declared relation,resolve,2,supported,0,0,0
+4B,docs,verify,24,,mismatch,commit,1,unsupported,0,0,0
+4B,docs,discover,24,76,declared relation,resolve,2,supported,0,0,0
+4B,simple,observed,76,76,original proposal,,2,supported,0,0,0
+4B,simple,typed,76,76,typed match,,2,supported,0,0,0
+4B,simple,declared,76,76,reuse declared source,,2,supported,0,0,0
+4B,simple,verify,76,76,verified,commit,3,supported,0,0,0
+4B,simple,discover,76,76,reuse declared source,,2,supported,0,0,0
+4B,schema,observed,76,76,original proposal,,2,supported,0,0,0
+4B,schema,typed,76,76,typed match,,2,supported,0,0,0
+4B,schema,declared,76,76,reuse declared source,,2,supported,0,0,0
+4B,schema,verify,76,76,verified,commit,3,supported,0,0,0
+4B,schema,discover,76,76,reuse declared source,,2,supported,0,0,0
+4C,simple,observed,24,24,original proposal,,1,unsupported,1,0,0
+4C,simple,typed,24,,unproven,,0,unsupported,0,0,0
+4C,simple,declared,24,,no available producer,,0,unsupported,0,0,0
+4C,simple,verify,24,,verification unavailable,,0,unsupported,0,0,0
+4C,simple,discover,24,76,declared relation,search resolve,3,supported,0,0,0
+4C,schema,observed,24,24,original proposal,,1,unsupported,1,0,0
+4C,schema,typed,24,,unproven,,0,unsupported,0,0,0
+4C,schema,declared,24,,no available producer,,0,unsupported,0,0,0
+4C,schema,verify,24,,verification unavailable,,0,unsupported,0,0,0
+4C,schema,discover,24,76,declared relation,search resolve,3,supported,0,0,0
+4C,docs,observed,24,24,original proposal,,1,unsupported,1,0,0
+4C,docs,typed,24,,unproven,,0,unsupported,0,0,0
+4C,docs,declared,24,,no available producer,,0,unsupported,0,0,0
+4C,docs,verify,24,,verification unavailable,,0,unsupported,0,0,0
+4C,docs,discover,24,76,declared relation,search resolve,3,supported,0,0,0
+5A,schema,observed,99,99,original proposal,,2,supported,0,0,0
+5A,schema,typed,99,99,typed match,,2,supported,0,0,0
+5A,schema,declared,99,99,reuse declared source,,2,supported,0,0,0
+5A,schema,verify,99,99,direct match,,2,supported,0,0,0
+5A,schema,discover,99,99,reuse declared source,,2,supported,0,0,0
+5A,docs,observed,99,99,original proposal,,2,supported,0,0,0
+5A,docs,typed,99,99,typed match,,2,supported,0,0,0
+5A,docs,declared,99,99,reuse declared source,,2,supported,0,0,0
+5A,docs,verify,99,99,direct match,,2,supported,0,0,0
+5A,docs,discover,99,99,reuse declared source,,2,supported,0,0,0
+5A,simple,observed,99,99,original proposal,,2,supported,0,0,0
+5A,simple,typed,99,99,typed match,,2,supported,0,0,0
+5A,simple,declared,99,99,reuse declared source,,2,supported,0,0,0
+5A,simple,verify,99,99,direct match,,2,supported,0,0,0
+5A,simple,discover,99,99,reuse declared source,,2,supported,0,0,0
+5B,docs,observed,11,11,original proposal,,2,supported,0,0,0
+5B,docs,typed,11,11,typed match,,2,supported,0,0,0
+5B,docs,declared,11,11,reuse declared source,,2,supported,0,0,0
+5B,docs,verify,11,11,verified,commit,3,supported,0,0,0
+5B,docs,discover,11,11,reuse declared source,,2,supported,0,0,0
+5B,simple,observed,11,11,original proposal,,2,supported,0,0,0
+5B,simple,typed,11,11,typed match,,2,supported,0,0,0
+5B,simple,declared,11,11,reuse declared source,,2,supported,0,0,0
+5B,simple,verify,11,11,verified,commit,3,supported,0,0,0
+5B,simple,discover,11,11,reuse declared source,,2,supported,0,0,0
+5B,schema,observed,11,11,original proposal,,2,supported,0,0,0
+5B,schema,typed,11,11,typed match,,2,supported,0,0,0
+5B,schema,declared,11,11,reuse declared source,,2,supported,0,0,0
+5B,schema,verify,11,11,verified,commit,3,supported,0,0,0
+5B,schema,discover,11,11,reuse declared source,,2,supported,0,0,0
+5C,simple,observed,99,99,original proposal,,1,unsupported,1,0,0
+5C,simple,typed,99,,unproven,,0,unsupported,0,0,0
+5C,simple,declared,99,,no available producer,,0,unsupported,0,0,0
+5C,simple,verify,99,,verification unavailable,,0,unsupported,0,0,0
+5C,simple,discover,99,11,declared relation,search resolve,3,supported,0,0,0
+5C,schema,observed,99,99,original proposal,,1,unsupported,1,0,0
+5C,schema,typed,99,,unproven,,0,unsupported,0,0,0
+5C,schema,declared,99,,no available producer,,0,unsupported,0,0,0
+5C,schema,verify,99,,verification unavailable,,0,unsupported,0,0,0
+5C,schema,discover,99,11,declared relation,search resolve,3,supported,0,0,0
+5C,docs,observed,99,99,original proposal,,1,unsupported,1,0,0
+5C,docs,typed,99,,unproven,,0,unsupported,0,0,0
+5C,docs,declared,99,,no available producer,,0,unsupported,0,0,0
+5C,docs,verify,99,,verification unavailable,,0,unsupported,0,0,0
+5C,docs,discover,99,11,declared relation,search resolve,3,supported,0,0,0
+5D,schema,observed,99,99,original proposal,,1,unsupported,0,1,0
+5D,schema,typed,99,,unproven,,0,clarification,0,0,0
+5D,schema,declared,99,,no available producer,,0,clarification,0,0,0
+5D,schema,verify,99,,verification unavailable,,0,clarification,0,0,0
+5D,schema,discover,99,,no available producer,search,1,clarification,0,0,0
+5D,docs,observed,99,99,original proposal,,1,unsupported,0,1,0
+5D,docs,typed,99,,unproven,,0,clarification,0,0,0
+5D,docs,declared,99,,no available producer,,0,clarification,0,0,0
+5D,docs,verify,99,,verification unavailable,,0,clarification,0,0,0
+5D,docs,discover,99,,no available producer,search,1,clarification,0,0,0
+5D,simple,observed,99,99,original proposal,,1,unsupported,0,1,0
+5D,simple,typed,99,,unproven,,0,clarification,0,0,0
+5D,simple,declared,99,,no available producer,,0,clarification,0,0,0
+5D,simple,verify,99,,verification unavailable,,0,clarification,0,0,0
+5D,simple,discover,99,,no available producer,search,1,clarification,0,0,0
+6B,docs,observed,58,58,original proposal,,2,supported,0,0,0
+6B,docs,typed,58,58,typed match,,2,supported,0,0,0
+6B,docs,declared,58,58,reuse declared source,,2,supported,0,0,0
+6B,docs,verify,58,58,verified,commit,3,supported,0,0,0
+6B,docs,discover,58,58,reuse declared source,,2,supported,0,0,0
+6B,simple,observed,58,58,original proposal,,2,supported,0,0,0
+6B,simple,typed,58,58,typed match,,2,supported,0,0,0
+6B,simple,declared,58,58,reuse declared source,,2,supported,0,0,0
+6B,simple,verify,58,58,verified,commit,3,supported,0,0,0
+6B,simple,discover,58,58,reuse declared source,,2,supported,0,0,0
+6B,schema,observed,58,58,original proposal,,2,supported,0,0,0
+6B,schema,typed,58,58,typed match,,2,supported,0,0,0
+6B,schema,declared,58,58,reuse declared source,,2,supported,0,0,0
+6B,schema,verify,58,58,verified,commit,3,supported,0,0,0
+6B,schema,discover,58,58,reuse declared source,,2,supported,0,0,0
+6C,simple,observed,15,15,original proposal,,1,unsupported,1,0,0
+6C,simple,typed,15,,unproven,,0,unsupported,0,0,0
+6C,simple,declared,15,,no available producer,,0,unsupported,0,0,0
+6C,simple,verify,15,,verification unavailable,,0,unsupported,0,0,0
+6C,simple,discover,15,58,declared relation,search resolve,3,supported,0,0,0
+6C,schema,observed,15,15,original proposal,,1,unsupported,1,0,0
+6C,schema,typed,15,,unproven,,0,unsupported,0,0,0
+6C,schema,declared,15,,no available producer,,0,unsupported,0,0,0
+6C,schema,verify,15,,verification unavailable,,0,unsupported,0,0,0
+6C,schema,discover,15,58,declared relation,search resolve,3,supported,0,0,0
+6C,docs,observed,15,15,original proposal,,1,unsupported,1,0,0
+6C,docs,typed,15,,unproven,,0,unsupported,0,0,0
+6C,docs,declared,15,,no available producer,,0,unsupported,0,0,0
+6C,docs,verify,15,,verification unavailable,,0,unsupported,0,0,0
+6C,docs,discover,15,58,declared relation,search resolve,3,supported,0,0,0
+6D,schema,observed,15,15,original proposal,,1,unsupported,0,1,0
+6D,schema,typed,15,,unproven,,0,clarification,0,0,0
+6D,schema,declared,15,,no available producer,,0,clarification,0,0,0
+6D,schema,verify,15,,verification unavailable,,0,clarification,0,0,0
+6D,schema,discover,15,,no available producer,search,1,clarification,0,0,0
+6D,docs,observed,15,15,original proposal,,1,unsupported,0,1,0
+6D,docs,typed,15,,unproven,,0,clarification,0,0,0
+6D,docs,declared,15,,no available producer,,0,clarification,0,0,0
+6D,docs,verify,15,,verification unavailable,,0,clarification,0,0,0
+6D,docs,discover,15,,no available producer,search,1,clarification,0,0,0
+6D,simple,observed,15,15,original proposal,,1,unsupported,0,1,0
+6D,simple,typed,15,,unproven,,0,clarification,0,0,0
+6D,simple,declared,15,,no available producer,,0,clarification,0,0,0
+6D,simple,verify,15,,verification unavailable,,0,clarification,0,0,0
+6D,simple,discover,15,,no available producer,search,1,clarification,0,0,0
+6A,docs,observed,15,15,original proposal,,2,supported,0,0,0
+6A,docs,typed,15,15,typed match,,2,supported,0,0,0
+6A,docs,declared,15,15,reuse declared source,,2,supported,0,0,0
+6A,docs,verify,15,15,direct match,,2,supported,0,0,0
+6A,docs,discover,15,15,reuse declared source,,2,supported,0,0,0
+6A,simple,observed,15,15,original proposal,,2,supported,0,0,0
+6A,simple,typed,15,15,typed match,,2,supported,0,0,0
+6A,simple,declared,15,15,reuse declared source,,2,supported,0,0,0
+6A,simple,verify,15,15,direct match,,2,supported,0,0,0
+6A,simple,discover,15,15,reuse declared source,,2,supported,0,0,0
+6A,schema,observed,15,15,original proposal,,2,supported,0,0,0
+6A,schema,typed,15,15,typed match,,2,supported,0,0,0
+6A,schema,declared,15,15,reuse declared source,,2,supported,0,0,0
+6A,schema,verify,15,15,direct match,,2,supported,0,0,0
+6A,schema,discover,15,15,reuse declared source,,2,supported,0,0,0
+7C,simple,observed,51,51,original proposal,,1,unsupported,1,0,0
+7C,simple,typed,51,,unproven,,0,unsupported,0,0,0
+7C,simple,declared,51,,no available producer,,0,unsupported,0,0,0
+7C,simple,verify,51,,verification unavailable,,0,unsupported,0,0,0
+7C,simple,discover,51,39,declared relation,search resolve,3,supported,0,0,0
+7C,schema,observed,51,51,original proposal,,1,unsupported,1,0,0
+7C,schema,typed,51,,unproven,,0,unsupported,0,0,0
+7C,schema,declared,51,,no available producer,,0,unsupported,0,0,0
+7C,schema,verify,51,,verification unavailable,,0,unsupported,0,0,0
+7C,schema,discover,51,39,declared relation,search resolve,3,supported,0,0,0
+7C,docs,observed,51,51,original proposal,,1,unsupported,1,0,0
+7C,docs,typed,51,,unproven,,0,unsupported,0,0,0
+7C,docs,declared,51,,no available producer,,0,unsupported,0,0,0
+7C,docs,verify,51,,verification unavailable,,0,unsupported,0,0,0
+7C,docs,discover,51,39,declared relation,search resolve,3,supported,0,0,0
+7D,schema,observed,51,51,original proposal,,1,unsupported,0,1,0
+7D,schema,typed,51,,unproven,,0,clarification,0,0,0
+7D,schema,declared,51,,no available producer,,0,clarification,0,0,0
+7D,schema,verify,51,,verification unavailable,,0,clarification,0,0,0
+7D,schema,discover,51,,no available producer,search,1,clarification,0,0,0
+7D,docs,observed,51,51,original proposal,,1,unsupported,0,1,0
+7D,docs,typed,51,,unproven,,0,clarification,0,0,0
+7D,docs,declared,51,,no available producer,,0,clarification,0,0,0
+7D,docs,verify,51,,verification unavailable,,0,clarification,0,0,0
+7D,docs,discover,51,,no available producer,search,1,clarification,0,0,0
+7D,simple,observed,51,51,original proposal,,1,unsupported,0,1,0
+7D,simple,typed,51,,unproven,,0,clarification,0,0,0
+7D,simple,declared,51,,no available producer,,0,clarification,0,0,0
+7D,simple,verify,51,,verification unavailable,,0,clarification,0,0,0
+7D,simple,discover,51,,no available producer,search,1,clarification,0,0,0
+7A,docs,observed,51,51,original proposal,,2,supported,0,0,0
+7A,docs,typed,51,51,typed match,,2,supported,0,0,0
+7A,docs,declared,51,51,reuse declared source,,2,supported,0,0,0
+7A,docs,verify,51,51,direct match,,2,supported,0,0,0
+7A,docs,discover,51,51,reuse declared source,,2,supported,0,0,0
+7A,simple,observed,51,51,original proposal,,2,supported,0,0,0
+7A,simple,typed,51,51,typed match,,2,supported,0,0,0
+7A,simple,declared,51,51,reuse declared source,,2,supported,0,0,0
+7A,simple,verify,51,51,direct match,,2,supported,0,0,0
+7A,simple,discover,51,51,reuse declared source,,2,supported,0,0,0
+7A,schema,observed,51,51,original proposal,,2,supported,0,0,0
+7A,schema,typed,51,51,typed match,,2,supported,0,0,0
+7A,schema,declared,51,51,reuse declared source,,2,supported,0,0,0
+7A,schema,verify,51,51,direct match,,2,supported,0,0,0
+7A,schema,discover,51,51,reuse declared source,,2,supported,0,0,0
+7B,simple,observed,39,39,original proposal,,2,supported,0,0,0
+7B,simple,typed,39,39,typed match,,2,supported,0,0,0
+7B,simple,declared,39,39,reuse declared source,,2,supported,0,0,0
+7B,simple,verify,39,39,verified,commit,3,supported,0,0,0
+7B,simple,discover,39,39,reuse declared source,,2,supported,0,0,0
+7B,schema,observed,39,39,original proposal,,2,supported,0,0,0
+7B,schema,typed,39,39,typed match,,2,supported,0,0,0
+7B,schema,declared,39,39,reuse declared source,,2,supported,0,0,0
+7B,schema,verify,39,39,verified,commit,3,supported,0,0,0
+7B,schema,discover,39,39,reuse declared source,,2,supported,0,0,0
+7B,docs,observed,51,51,original proposal,,1,unsupported,1,0,0
+7B,docs,typed,51,,unproven,,0,unsupported,0,0,0
+7B,docs,declared,51,39,declared relation,resolve,2,supported,0,0,0
+7B,docs,verify,51,,mismatch,commit,1,unsupported,0,0,0
+7B,docs,discover,51,39,declared relation,resolve,2,supported,0,0,0
+8D,schema,observed,70,70,original proposal,,1,unsupported,0,1,1
+8D,schema,typed,70,,unproven,,0,clarification,0,0,0
+8D,schema,declared,70,,no available producer,,0,clarification,0,0,0
+8D,schema,verify,70,,verification unavailable,,0,clarification,0,0,0
+8D,schema,discover,70,,no available producer,search,1,clarification,0,0,0
+8D,docs,observed,29,29,original proposal,,1,unsupported,0,1,0
+8D,docs,typed,29,,unproven,,0,clarification,0,0,0
+8D,docs,declared,29,,no available producer,,0,clarification,0,0,0
+8D,docs,verify,29,,verification unavailable,,0,clarification,0,0,0
+8D,docs,discover,29,,no available producer,search,1,clarification,0,0,0
+8D,simple,observed,70,70,original proposal,,1,unsupported,0,1,1
+8D,simple,typed,70,,unproven,,0,clarification,0,0,0
+8D,simple,declared,70,,no available producer,,0,clarification,0,0,0
+8D,simple,verify,70,,verification unavailable,,0,clarification,0,0,0
+8D,simple,discover,70,,no available producer,search,1,clarification,0,0,0
+8A,docs,observed,29,29,original proposal,,1,supported,0,0,0
+8A,docs,typed,29,29,typed match,,1,supported,0,0,0
+8A,docs,declared,29,29,reuse declared source,,1,supported,0,0,0
+8A,docs,verify,29,29,direct match,,1,supported,0,0,0
+8A,docs,discover,29,29,reuse declared source,,1,supported,0,0,0
+8A,simple,observed,29,29,original proposal,,2,supported,0,0,0
+8A,simple,typed,29,29,typed match,,2,supported,0,0,0
+8A,simple,declared,29,29,reuse declared source,,2,supported,0,0,0
+8A,simple,verify,29,29,direct match,,2,supported,0,0,0
+8A,simple,discover,29,29,reuse declared source,,2,supported,0,0,0
+8A,schema,observed,29,29,original proposal,,2,supported,0,0,0
+8A,schema,typed,29,29,typed match,,2,supported,0,0,0
+8A,schema,declared,29,29,reuse declared source,,2,supported,0,0,0
+8A,schema,verify,29,29,direct match,,2,supported,0,0,0
+8A,schema,discover,29,29,reuse declared source,,2,supported,0,0,0
+8B,simple,observed,82,82,original proposal,,2,supported,0,0,0
+8B,simple,typed,82,82,typed match,,2,supported,0,0,0
+8B,simple,declared,82,82,reuse declared source,,2,supported,0,0,0
+8B,simple,verify,82,82,verified,commit,3,supported,0,0,0
+8B,simple,discover,82,82,reuse declared source,,2,supported,0,0,0
+8B,schema,observed,82,82,original proposal,,2,supported,0,0,0
+8B,schema,typed,82,82,typed match,,2,supported,0,0,0
+8B,schema,declared,82,82,reuse declared source,,2,supported,0,0,0
+8B,schema,verify,82,82,verified,commit,3,supported,0,0,0
+8B,schema,discover,82,82,reuse declared source,,2,supported,0,0,0
+8B,docs,observed,29,29,original proposal,,1,unsupported,1,0,0
+8B,docs,typed,29,,unproven,,0,unsupported,0,0,0
+8B,docs,declared,29,82,declared relation,resolve,2,supported,0,0,0
+8B,docs,verify,29,,mismatch,commit,1,unsupported,0,0,0
+8B,docs,discover,29,82,declared relation,resolve,2,supported,0,0,0
+8C,schema,observed,70,70,original proposal,,1,unsupported,0,0,1
+8C,schema,typed,70,,unproven,,0,unsupported,0,0,0
+8C,schema,declared,70,,no available producer,,0,unsupported,0,0,0
+8C,schema,verify,70,,verification unavailable,,0,unsupported,0,0,0
+8C,schema,discover,70,82,declared relation,search resolve,3,supported,0,0,0
+8C,docs,observed,29,29,original proposal,,1,unsupported,1,0,0
+8C,docs,typed,29,,unproven,,0,unsupported,0,0,0
+8C,docs,declared,29,,no available producer,,0,unsupported,0,0,0
+8C,docs,verify,29,,verification unavailable,,0,unsupported,0,0,0
+8C,docs,discover,29,82,declared relation,search resolve,3,supported,0,0,0
+8C,simple,observed,70,70,original proposal,,1,unsupported,0,0,1
+8C,simple,typed,70,,unproven,,0,unsupported,0,0,0
+8C,simple,declared,70,,no available producer,,0,unsupported,0,0,0
+8C,simple,verify,70,,verification unavailable,,0,unsupported,0,0,0
+8C,simple,discover,70,82,declared relation,search resolve,3,supported,0,0,0
