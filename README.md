@@ -69,3 +69,9 @@ With Node 24, Python 3.11 and uv installed, run `make studio` from the repositor
 3. Select Replay journal to load the same run from local SQLite. Try Missing evidence to see unresolved and blocked steps while the independent log branch completes.
 
 The server matches keywords to eight synthetic goals. It returns the completed event stream or a waiting snapshot. It has no user authentication, arbitrary tool execution or live model dispatch. Keep it on loopback. The transfer guard trusts host classification and applies to configured routes only. This demo does not certify offline isolation. Local journals live in artifacts/studio.sqlite.
+
+## Reproduce the Day 6 decision
+
+See [the matched control study and decision](research/day06/README.md). After `make check`, run `.venv/bin/python -m research.replay_controls` to verify the synthetic comparisons and `make check-recovery` to exercise recovery after a controlled issue write. Both use temporary local storage and require no model or external service.
+
+The experimental effect journal accepts host-authorized operations with current permissions, evidence references and budget snapshots. Use a distinct branch for each logical occurrence of the same operation in a run. A renewed approval for the same occurrence retains its operation key. The host must supply fresh state and trusted adapters. Budget reservation here is per snapshot. Shared workflow-wide scheduling and integration with real write adapters remain pending.
