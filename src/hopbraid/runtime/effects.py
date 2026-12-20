@@ -76,12 +76,25 @@ class Effects(Checkpoints):
             if last:
                 raise ValueError("already consumed")
             state = current.check(p, review[0], body)
+            token = operation_key(p)
+            newer = db.execute(
+                "SELECT request_id,snapshot FROM pending WHERE workspace=? AND run_id=? AND sequence>?",
+                (workspace, p.run_id, p.sequence),
+            )
+            if any(operation_key(self._verify(workspace, k, data)) == token for k, data in newer):
+                state = "superseded"
+            if db.execute("SELECT 1 FROM intents WHERE operation_key=?", (token,)).fetchone():
+                state = "reserved"
             if p.expires_at <= datetime.now(UTC):
                 state = "expired"
             if state != "ready":
                 self._event(db, key, current.actor, state)
                 return None
-            token = operation_key(p)
+            if db.execute(
+                "SELECT 1 FROM intents WHERE workspace=? AND target=? AND active=1",
+                (workspace, p.target),
+            ).fetchone():
+                raise BlockingIOError("target has an unsettled operation")
             db.execute(
                 "INSERT INTO intents(operation_key,request_id,workspace,target,remaining_calls) VALUES(?,?,?,?,?)",
                 (token, key, workspace, p.target, p.remaining_calls - 1),
