@@ -73,3 +73,42 @@ def playback(path: Path, run: str):
             raise ValueError("inconsistent recorded evidence")
         result.append({"event": event.model_dump(mode="json"), "data": json.loads(payload)})
     return result
+
+
+def complete_waiting(path: Path, rows: list[dict], actor: str, events: list[tuple[str, str, dict]]):
+    """Atomically publish a read-only continuation against a specific waiting prefix."""
+    if not events or events[0][0] != "resumed" or events[-1][0] != "finished":
+        raise ValueError("expected a complete continuation")
+    history = [RunEvent.model_validate_json(encode(r["event"])) for r in rows]
+    validate_history(history)
+    last = history[-1]
+    if last.kind != "waiting":
+        raise ValueError("run is not waiting")
+    db = sqlite3.connect(path)
+    try:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if playback(path, last.run_id) != rows:
+                raise ValueError("stale continuation")
+            for kind, step, data in events:
+                payload = encode(data)
+                event = RunEvent(
+                    schema_version="1",
+                    workspace=last.workspace,
+                    actor=actor,
+                    run_id=last.run_id,
+                    sequence=len(history) + 1,
+                    plan_id=last.plan_id,
+                    recorded_at=datetime.now(UTC),
+                    kind=kind,
+                    step=step,
+                    evidence=(digest(payload),),
+                )
+                history.append(event)
+                db.execute(
+                    "INSERT INTO demo_events VALUES(?,?,?,?)",
+                    (last.run_id, event.sequence, event.canonical(), payload),
+                )
+            validate_history(history)
+    finally:
+        db.close()

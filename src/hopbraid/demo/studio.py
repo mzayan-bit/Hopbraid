@@ -155,3 +155,62 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
         kind = "finished" if state == "completed" else "waiting" if unresolved else "failed"
     log.append(kind, "outcome", data)
     return playback(db, log.run)
+
+
+def clarify(db: Path, run: str, number: int, *, actor: str, readers: frozenset[str]):
+    """Resume only synthetic read fixtures after a host-authorized human supplies a fact."""
+    from hopbraid.runtime.journal import complete_waiting
+
+    if actor not in readers or type(number) is not int:
+        raise PermissionError("authorized local answer required")
+    rows = playback(db, run)
+    config = rows[0]["data"]
+    last = rows[-1]
+    if config.get("mode") != "pause" or last["event"]["kind"] != "waiting":
+        raise ValueError("not awaiting clarification")
+    service = fixture(config["case"])
+    brief = service.brief
+    if (
+        number not in brief["candidates"]
+        or last["data"]["requirement"] != requirement(brief).model_dump(mode="json")
+        or last["data"]["findings"]["logs"]["revision"] != brief["revision"]
+    ):
+        raise ValueError("stale or incompatible answer")
+    issue = service.read(number)
+    if not issue or issue["project"] != brief["project"] or issue["revision"] != brief["revision"]:
+        raise ValueError("contradictory result")
+    events = [
+        (
+            "resumed",
+            "answer",
+            {
+                "bindings": {},
+                "status": "completed",
+                "result": {"number": number},
+                "requirement": last["data"]["requirement"],
+            },
+        ),
+        (
+            "observed",
+            "assisted-read",
+            {
+                "bindings": {"number": ["answer", "number"]},
+                "arguments": {"number": number},
+                "status": "completed",
+                "result": {"issue": issue},
+            },
+        ),
+        (
+            "finished",
+            "assisted-report",
+            {
+                "bindings": {"issue": ["assisted-read", "issue"]},
+                "arguments": {"issue": issue},
+                "status": "completed",
+                "assisted": True,
+                "result": {"owner": issue["owner"], "title": issue["title"]},
+            },
+        ),
+    ]
+    complete_waiting(db, rows, actor, events)
+    return playback(db, run)

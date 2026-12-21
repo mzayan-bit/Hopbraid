@@ -5,7 +5,7 @@ import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from hopbraid.demo.studio import investigate
+from hopbraid.demo.studio import clarify, investigate
 from hopbraid.runtime.journal import playback
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,12 +69,17 @@ class Handler(BaseHTTPRequestHandler):
             if "run" in data:
                 if not isinstance(data["run"], str) or not DB.is_file():
                     return self.send_error(400)
-                rows = playback(DB, data["run"])
+                if "answer" in data:
+                    rows = clarify(
+                        DB, data["run"], data["answer"], actor="local", readers=frozenset({"local"})
+                    )
+                else:
+                    rows = playback(DB, data["run"])
             else:
                 rows = asyncio.run(
                     investigate(DB, data["goal"], data["variant"], mode=data.get("mode", "pause"))
                 )
-        except (KeyError, ValueError, RecursionError):
+        except (KeyError, ValueError, RecursionError, PermissionError):
             return self.send_error(400)
         self.reply(json.dumps(rows).encode(), "application/json")
 

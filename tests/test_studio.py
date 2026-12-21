@@ -66,3 +66,24 @@ def test_proposal_never_creates_pending_work(tmp_path, monkeypatch):
         assert ("report" in final["findings"]) == (v != "D")
     with pytest.raises(ValueError):
         asyncio.run(investigate(tmp_path / "lab.db", GOALS[0], "B", mode="auto"))
+
+
+def test_targeted_answer_once(tmp_path):
+    import pytest
+
+    from hopbraid.demo.studio import clarify
+    from hopbraid.runtime.journal import playback
+
+    db = tmp_path / "run.db"
+    rows = asyncio.run(investigate(db, GOALS[0], "D"))
+    run = rows[0]["event"]["run_id"]
+    with pytest.raises(PermissionError):
+        clarify(db, run, 5, actor="guest", readers=frozenset())
+    with pytest.raises(ValueError):
+        clarify(db, run, 111, actor="user", readers=frozenset({"user"}))
+    assert playback(db, run) == rows
+    after = clarify(db, run, 5, actor="user", readers=frozenset({"user"}))
+    assert after[:-3] == rows and after[-1]["data"]["assisted"]
+    assert after[-2]["data"]["arguments"] == {"number": 5}
+    with pytest.raises(ValueError):
+        clarify(db, run, 46, actor="user", readers=frozenset({"user"}))
