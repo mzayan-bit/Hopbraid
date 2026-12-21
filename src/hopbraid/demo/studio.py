@@ -5,10 +5,11 @@ from secrets import token_bytes
 
 from hopbraid.contracts.workflow import Plan, Step
 from hopbraid.retrieval.bm25 import BM25
-from hopbraid.runtime.branches import Read, schedule
+from hopbraid.runtime.branches import MissingEvidence, Read, schedule
 from hopbraid.runtime.egress import Level, Policy
 from hopbraid.runtime.journal import Journal, digest, encode, playback
 
+from .lookup import gather, locate, requirement
 from .world import GOALS, fixture
 
 BASE = {"workspace": "demo", "schema_version": "1"}
@@ -25,7 +26,9 @@ async def investigate(db: Path, goal: str, variant: str):
     brief = service.brief
     direct = brief["namespace"] == "project"
     visible = "resolve" in brief["tools"]
-    catalog = brief["tools"] if visible else service.catalog()
+    need = requirement(brief)
+    route = locate(service, need)
+    resolutions = {}
     # Each edge is also the sole source of its argument at invocation time.
     edges = {
         "source": {},
@@ -34,11 +37,11 @@ async def investigate(db: Path, goal: str, variant: str):
         "summary": {"message": ("remote", "message")},
     }
     if not direct:
-        if not visible:
+        if route.searched:
             edges["discover"] = {"project": ("source", "project")}
         edges["resolve"] = {
             "reference": ("source", "reference"),
-            "available": ("source" if visible else "discover", "resolver"),
+            "available": ("discover" if route.searched else "source", "resolver"),
         }
     edges["read"] = {"number": ("source", "reference") if direct else ("resolve", "number")}
     edges["report"] = {"issue": ("read", "issue"), "revision": ("logs", "revision")}
@@ -64,9 +67,13 @@ async def investigate(db: Path, goal: str, variant: str):
                 )
                 raise RuntimeError("unexpected transfer")
             if key == "discover":
-                return {"resolver": "resolve" in catalog, "tools": sorted(catalog)}
-            if key == "resolve" and args["available"]:
-                return {"number": service.directory[args["reference"]]}
+                return {"resolver": bool(route.producers), "tools": list(route.producers)}
+            if key == "resolve":
+                result = gather(service, need, route, log)
+                resolutions[key] = result.model_dump(mode="json")
+                if result.value is None:
+                    raise MissingEvidence
+                return {"number": result.value}
             if key == "read":
                 return {"issue": service.read(args["number"])}
             if key == "report" and args["issue"]["revision"] == args["revision"]:
@@ -77,7 +84,7 @@ async def investigate(db: Path, goal: str, variant: str):
 
     for key, bindings in edges.items():
         rev = digest("studio/v1/" + key)
-        missing = ("project number",) if key == "resolve" and "resolve" not in catalog else ()
+        missing = ("project number",) if key == "resolve" and not route.producers else ()
         steps.append(
             Step(
                 **BASE,
@@ -112,15 +119,17 @@ async def investigate(db: Path, goal: str, variant: str):
                 "result": outcome.result,
                 "bindings": edges[key],
                 "missing": step.missing,
+                "resolution": resolutions.get(key),
                 "revision": step.capability_revision,
             },
         )
 
     outcomes = await schedule(plan, reads, lambda _: grants, record)
+    unresolved = any(o.status == "unresolved" for o in outcomes.values())
     state = outcomes["report"].status
     log.append(
-        "finished" if state == "completed" else "waiting" if variant == "D" else "failed",
+        "finished" if state == "completed" else "waiting" if unresolved else "failed",
         "outcome",
-        {"status": state},
+        {"status": state, "requirement": need.model_dump(mode="json") if unresolved else None},
     )
     return playback(db, log.run)

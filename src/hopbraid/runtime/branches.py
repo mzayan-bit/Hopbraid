@@ -9,6 +9,10 @@ from typing import Literal
 from hopbraid.contracts.workflow import Plan, Step
 
 
+class MissingEvidence(Exception):
+    """A trusted read completed without enough evidence for downstream calls."""
+
+
 @dataclass(frozen=True)
 class Read:
     workspace: str
@@ -60,6 +64,8 @@ async def schedule(
                 if not isinstance(data, dict):
                     return Outcome("failed", reason="invalid response")
                 return Outcome("completed", data)
+            except MissingEvidence:
+                return Outcome("unresolved", reason="missing or conflicting evidence")
             except PermissionError:
                 return Outcome("denied", reason="policy denied")
             except TimeoutError:
