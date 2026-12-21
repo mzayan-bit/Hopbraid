@@ -5,7 +5,7 @@ import "./studio.css";
 type Row = {
   event: {step:string; recorded_at:string; sequence:number; run_id:string; kind:string; evidence:string[]};
   data: {
-    status?:string; reason?:string; goal?:string; case?:string;
+    recommendation?:string; assisted?:boolean; requirement?:{question:string}; status?:string; reason?:string; goal?:string; case?:string;
     bindings?:Record<string,[string,string]>; arguments?:Record<string,unknown>;
     result?:Record<string,unknown>; missing?:string[];
   };
@@ -37,6 +37,9 @@ export function Studio(){
   const graph=useRef<HTMLElement>(null);
   const [paths,draw]=useState<string[]>([]);
   const [goal,setGoal]=useState(prompt);
+  const [mode,setMode]=useState("pause");
+  const [answer,setAnswer]=useState("");
+  const [saved,setSaved]=useState(()=>localStorage.getItem("hopbraid.waiting"));
   const [variant,setVariant]=useState("C");
   const [rows,setRows]=useState<Row[]>(original);
   const [selected,select]=useState<Row>(original[2]);
@@ -46,16 +49,23 @@ export function Studio(){
   const [replayed,setReplayed]=useState(true);
   function focus(row:Row,edge?:Link){ select(row); setLink(edge); }
   function display(items:Row[],replay:boolean){
+    if(items.at(-1)?.event.kind==="waiting"){
+      localStorage.setItem("hopbraid.waiting",items[0].event.run_id);
+      setSaved(items[0].event.run_id);
+    }else if(saved===items[0].event.run_id){
+      localStorage.removeItem("hopbraid.waiting"); setSaved(null);
+    }
+    setAnswer("");
     setRows(items); setReplayed(replay); setError("");
     focus(items===original?items[2]:items.find(x=>title(x)==="read")??items[0]);
   }
-  async function execute(replay=false){
+  async function execute(replay=false,respond=false,run=rows[0].event.run_id){
     setBusy(true); setError("");
     try{
       const response=await fetch("/api/studio",{method:"POST",
         headers:{"Content-Type":"application/json","X-Hopbraid":"studio"},
-        body:JSON.stringify(replay?{run:rows[0].event.run_id}:{goal,variant})});
-      if(response.status===400){ setError("No matching investigation. Try deployment, rollback or incident."); return; }
+        body:JSON.stringify(respond?{run,answer:Number(answer)}:replay?{run}:{goal,variant,mode})});
+      if(response.status===400){ setError(respond?"Check the project number or reload the latest journal.":"No matching investigation. Try deployment, rollback or incident."); return; }
       if(!response.ok) throw Error();
       const items=await response.json();
       if(!Array.isArray(items)||!items.length) throw Error();
@@ -63,6 +73,7 @@ export function Studio(){
     }catch{setError("Studio service unavailable. Start make studio and open the local workbench.");}
     finally{ setBusy(false); }
   }
+  const last=rows[rows.length-1];
   const nodes=rows.filter(r=>r.data.bindings);
   const links=(to:Row):Link[]=>Object.entries(to.data.bindings??{}).map(([input,[parent,field]])=>
     ({to,input,source:nodes.find(n=>title(n)===parent)!,field}));
@@ -97,17 +108,31 @@ export function Studio(){
         <option value="A">Direct ID</option><option value="B">Visible resolver</option>
         <option value="C">Hidden resolver</option><option value="D">Missing evidence</option>
       </select></label>
+      <label>Handling<select value={mode} onChange={e=>setMode(e.target.value)}>
+        <option value="pause">Pause for input</option><option value="proposal">Proposal only</option>
+      </select></label>
       <button className="run" disabled={busy}>Run control</button>
     </form>
     <small>Matches one of eight goals by keyword. The local control uses deterministic reads.</small>
     {error && <p role="alert">{error}</p>}
     <div className="studioBar">
       <div className="label">{rows===original?"Recorded failure · Qwen3 8B · 1C":(replayed?"Historical replay":"Control run")+" · "+rows[0].data.case}</div>
+      {saved && saved!==rows[0].event.run_id && <button disabled={busy} onClick={()=>execute(true,false,saved)}>Open waiting run</button>}
       <button disabled={busy} onClick={()=>display(original,true)}>Inspect first error</button>
       {rows!==original && <button disabled={busy} onClick={()=>execute(true)}>Replay journal</button>}
     </div>
     {rows===original?<p className="warning">The global reference 46 was used as a project number. Call #3 returned archive-0 instead of demo-r7. Select a timeline entry to inspect its evidence.</p>:
     <h2>{rows[0].data.goal}</h2>}
+    {last.event.kind==="waiting" && last.data.requirement &&
+      <section className="binding">
+        <strong>{last.data.requirement.question}</strong>
+        <form className="clarify" onSubmit={e=>{e.preventDefault();void execute(false,true);}}>
+          <label>Confirmed local issue number<input type="number" required min="1" step="1" value={answer} onChange={e=>setAnswer(e.target.value)}/></label>
+          <button disabled={busy} className="run">Submit answer</button>
+        </form>
+      </section>}
+    {last.data.recommendation && <p className="binding" role="status">Proposal only · {last.data.recommendation}</p>}
+    {last.data.assisted && <p className="binding" role="status">Assisted result · Inspect the final report in the timeline.</p>}
     <div className="board">
       <div>
         {nodes.length>0 && <section ref={graph} aria-label="Execution graph" className="dag">

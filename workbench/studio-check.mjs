@@ -49,6 +49,18 @@ try {
       assert.equal(await page.locator('[data-step="read"]').getAttribute("data-state"),"blocked");
       assert.equal(await page.locator('[data-step="logs"]').getAttribute("data-state"),"completed");
       await fit();
+      await page.reload();
+      await button("Open waiting run").click();
+      await page.getByLabel("Confirmed local issue number").fill("5");
+      await button("Submit answer").click();
+      await page.getByText(/Assisted result/).waitFor();
+      await fit();
+      await page.getByLabel("Fixture").selectOption("D");
+      await page.getByLabel("Handling").selectOption("proposal");
+      await button("Run control").click();
+      await page.getByText(/Proposal only · Which local/).waitFor();
+      assert.equal(await button("Submit answer").count(),0);
+      await fit();
       await page.close();
       console.log(width,colorScheme,"Studio passed");
     }
