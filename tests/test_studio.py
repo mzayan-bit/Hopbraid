@@ -45,3 +45,24 @@ def test_conflict_keeps_sources_and_blocks_read(tmp_path, monkeypatch):
         source = obs["source"]
         idx = int(source["call_id"].split("-")[1]) - 1
         assert rows[idx]["event"]["evidence"] == [source["payload_digest"]]
+
+
+def test_proposal_never_creates_pending_work(tmp_path, monkeypatch):
+    import pytest
+
+    from hopbraid.demo import studio
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("proposal attempted outbound transfer")
+
+    monkeypatch.setattr(studio.Policy, "send", unexpected)
+    for v in "ABCD":
+        rows = asyncio.run(investigate(tmp_path / "lab.db", GOALS[0], v, mode="proposal"))
+        assert rows[-1]["event"]["kind"] == "finished"
+        assert all(r["event"]["kind"] != "waiting" for r in rows)
+        final = rows[-1]["data"]
+        assert final["status"] == "proposed" and final["recommendation"]
+        assert "logs" in final["findings"]
+        assert ("report" in final["findings"]) == (v != "D")
+    with pytest.raises(ValueError):
+        asyncio.run(investigate(tmp_path / "lab.db", GOALS[0], "B", mode="auto"))

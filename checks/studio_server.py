@@ -71,7 +71,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_error(400)
                 rows = playback(DB, data["run"])
             else:
-                rows = asyncio.run(investigate(DB, data["goal"], data["variant"]))
+                rows = asyncio.run(
+                    investigate(DB, data["goal"], data["variant"], mode=data.get("mode", "pause"))
+                )
         except (KeyError, ValueError, RecursionError):
             return self.send_error(400)
         self.reply(json.dumps(rows).encode(), "application/json")

@@ -15,7 +15,9 @@ from .world import GOALS, fixture
 BASE = {"workspace": "demo", "schema_version": "1"}
 
 
-async def investigate(db: Path, goal: str, variant: str):
+async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
+    if mode not in ("pause", "proposal"):
+        raise ValueError("unsupported handling")
     if variant not in ("A", "B", "C", "D") or not isinstance(goal, str):
         raise ValueError("invalid investigation")
     ranked = BM25({str(i): g for i, g in enumerate(GOALS, 1)}).rank(goal)
@@ -36,6 +38,8 @@ async def investigate(db: Path, goal: str, variant: str):
         "remote": {"project": ("source", "project")},
         "summary": {"message": ("remote", "message")},
     }
+    if mode == "proposal":
+        del edges["remote"], edges["summary"]
     if not direct:
         if route.searched:
             edges["discover"] = {"project": ("source", "project")}
@@ -97,14 +101,21 @@ async def investigate(db: Path, goal: str, variant: str):
         reads[rev] = Read("demo", grants, bind(key))
     plan = Plan(
         **BASE,
-        definition_id=digest(case),
+        definition_id=digest(case + mode),
         catalog_digest=digest(encode(brief)),
         reason="synthetic read plan",
         steps=tuple(steps),
     )
     # Persist only the matched fixture goal, never the user's arbitrary search text.
     log = Journal(
-        db, {"case": case, "goal": brief["goal"], "synthetic": True, "plan": plan.plan_id}
+        db,
+        {
+            "mode": mode,
+            "case": case,
+            "goal": brief["goal"],
+            "synthetic": True,
+            "plan": plan.plan_id,
+        },
     )
 
     def record(step, outcome):
@@ -127,9 +138,20 @@ async def investigate(db: Path, goal: str, variant: str):
     outcomes = await schedule(plan, reads, lambda _: grants, record)
     unresolved = any(o.status == "unresolved" for o in outcomes.values())
     state = outcomes["report"].status
-    log.append(
-        "finished" if state == "completed" else "waiting" if unresolved else "failed",
-        "outcome",
-        {"status": state, "requirement": need.model_dump(mode="json") if unresolved else None},
-    )
+    data = {
+        "status": state,
+        "requirement": need.model_dump(mode="json") if unresolved else None,
+        "findings": {key: o.result for key, o in outcomes.items() if o.status == "completed"},
+    }
+    if mode == "proposal" and (unresolved or state == "completed"):
+        data["status"] = "proposed"
+        data["recommendation"] = (
+            need.question
+            if unresolved
+            else "Review the cited issue and owner locally. External sharing remains denied."
+        )
+        kind = "finished"
+    else:
+        kind = "finished" if state == "completed" else "waiting" if unresolved else "failed"
+    log.append(kind, "outcome", data)
     return playback(db, log.run)
