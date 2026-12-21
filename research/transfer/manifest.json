@@ -1,0 +1,24 @@
+{
+  "bundle": "c07bd3186841ceb1ba8c96a2ca8c2b4165cc4f4e18512fe7adb4eb04b9efc756",
+  "episodes": 384,
+  "files": {
+    "research/transfer/PROTOCOL.md": "b16e3f02f17280e786bfa2606ba6fbc70976e6ed38682da3ef236e950a23fd83",
+    "research/transfer/freeze.py": "c787af36c83d0dce7c0950f4aaa8ab2736933c14b7dd0aa054d44904a7be7bf2",
+    "research/transfer/methods.py": "2521c543f40d3dc302b9674ce672cb91c8afdd6336516b48899ca45c504c76c1",
+    "research/transfer/protocol.py": "e1ca8d41ad28f9bb7882327c208fee88634facbc2e9cd3b53aad1bfa3af58622",
+    "research/transfer/receiver.py": "169fa83e3a98cf4cfbd13e89bff75ee28098a74feaa5025fc89845fa32ebc00a",
+    "research/transfer/scorer.py": "d17563ad72076753a7fca9ed30b927348d8dbff6f7b38ac47e78edcc8ccda898",
+    "research/transfer/worlds.py": "8df6b711581c7ea018936d3a830ccdf8eea40538c662ecc5260fce1c8c32439f",
+    "src/hopbraid/contracts/base.py": "62a71feeed5b3bfd909dcdd2eba61838f16b88d6153407097f5c0a5338bc4442",
+    "src/hopbraid/contracts/capability.py": "f4cea790fa3773d72c431d1924cc1f33be709fb17f8e7dd13d0a0fe8fa1a492b",
+    "src/hopbraid/demo/gateway.py": "905a101c794bf292375a0691965fc82f3df28c9a6062fa4629c20af60db689fb",
+    "src/hopbraid/retrieval/bm25.py": "df317ee87a57106e386ebd864fa16d4e239a3672cfa96028f98c3334aea31276",
+    "src/hopbraid/retrieval/catalog.py": "bf9492e13a2bf6624444c460ea54bfb483a2828cb8469079f69a54d94eb19029",
+    "src/hopbraid/retrieval/facts.py": "dba048ea9296db10a72fb1771b13036f5e8c0bbde61e250216b2529a4d430df5",
+    "src/hopbraid/retrieval/routes.py": "8f8d109253454dd38942c356e59cdc284e9f1fe93baf9fbe974350085115a3b0",
+    "uv.lock": "5ea5b113c64a4760e4abad9600ef6c090406885a23fbbdf2ca38fb36ec7b68d2"
+  },
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "population": 96,
+  "version": 1
+}

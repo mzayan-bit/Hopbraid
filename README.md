@@ -75,3 +75,9 @@ The server matches keywords to eight synthetic goals. It returns the completed e
 See [the matched control study and decision](research/day06/README.md). After `make check`, run `.venv/bin/python -m research.replay_controls` to verify the synthetic comparisons and `make check-recovery` to exercise recovery after a controlled issue write. Both use temporary local storage and require no model or external service.
 
 The experimental effect journal accepts host-authorized operations with current permissions, evidence references and budget snapshots. Use a distinct branch for each logical occurrence of the same operation in a run. A renewed approval for the same occurrence retains its operation key. The host must supply fresh state and trusted adapters. Budget reservation here is per snapshot. Shared workflow-wide scheduling and integration with real write adapters remain pending.
+
+## Clarify a missing input
+
+In Workflow Studio, choose Missing evidence and Pause for input. The local demo asks which issue number belongs to the project and revision. Supply a confirmed number only when you have the missing fact. For the first synthetic deployment, the fixture author can confirm 5. The journal keeps the original blocked steps and labels the subsequent read as assisted. Open waiting run restores the latest waiting run saved in this browser. Proposal only ends with findings and a recommended next step without creating a waiting job.
+
+Studio uses the local operator identity on loopback. Its deterministic controls and the separate [frozen transfer pilot](research/transfer/PROTOCOL.md) have different purposes. The public pilot checksum verifies the manifest. Full regeneration requires the private bundle retained on the research machine.
