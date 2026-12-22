@@ -5,7 +5,7 @@ import "./studio.css";
 type Row = {
   event: {step:string; recorded_at:string; sequence:number; run_id:string; kind:string; evidence:string[]};
   data: {
-    recommendation?:string; assisted?:boolean; requirement?:{question:string}; status?:string; reason?:string; goal?:string; case?:string;
+    reused?:string[]; diff?:{invalidated:string[]}; recommendation?:string; assisted?:boolean; requirement?:{question:string}; status?:string; reason?:string; goal?:string; case?:string;
     bindings?:Record<string,[string,string]>; arguments?:Record<string,unknown>;
     result?:Record<string,unknown>; missing?:string[];
   };
@@ -36,6 +36,8 @@ function Evidence({row,link}:{row:Row;link?:Link}){
 export function Studio(){
   const graph=useRef<HTMLElement>(null);
   const [paths,draw]=useState<string[]>([]);
+  const [strategy,plan]=useState("hybrid");
+  const [policy,resolve]=useState("targeted");
   const [goal,setGoal]=useState(prompt);
   const [mode,setMode]=useState("pause");
   const [answer,setAnswer]=useState("");
@@ -59,12 +61,12 @@ export function Studio(){
     setRows(items); setReplayed(replay); setError("");
     focus(items===original?items[2]:items.find(x=>title(x)==="read")??items[0]);
   }
-  async function execute(replay=false,respond=false,run=rows[0].event.run_id){
+  async function execute(replay=false,respond=false,run=rows[0].event.run_id,pause=false,branch=false){
     setBusy(true); setError("");
     try{
       const response=await fetch("/api/studio",{method:"POST",
         headers:{"Content-Type":"application/json","X-Hopbraid":"studio"},
-        body:JSON.stringify(respond?{run,answer:Number(answer)}:replay?{run}:{goal,variant,mode})});
+        body:JSON.stringify(respond?{run,answer:Number(answer)}:replay?{run}:{goal,variant,mode,strategy,policy,pause,parent:branch?run:undefined})});
       if(response.status===400){ setError(respond?"Check the project number or reload the latest journal.":"No matching investigation. Try deployment, rollback or incident."); return; }
       if(!response.ok) throw Error();
       const items=await response.json();
@@ -113,6 +115,16 @@ export function Studio(){
       </select></label>
       <button className="run" disabled={busy}>Run control</button>
     </form>
+    <div className="studioBar">
+      <label>Planning<select value={strategy} onChange={e=>plan(e.target.value)}>
+        <option value="complete">Complete</option><option value="incremental">Incremental</option><option value="hybrid">Hybrid</option>
+      </select></label>
+      <label>Uncertainty<select value={policy} onChange={e=>resolve(e.target.value)}>
+        <option value="targeted">Targeted acquisition</option><option value="immediate">Immediate clarification</option>
+      </select></label>
+      {mode==="pause" && <button disabled={busy} onClick={()=>execute(false,false,undefined,true)}>Pause after source</button>}
+      {last.event.step==="checkpoint" && <button className="run" disabled={busy} onClick={()=>execute(false,false,undefined,false,true)}>Branch from checkpoint</button>}
+    </div>
     <small>Matches one of eight goals by keyword. The local control uses deterministic reads.</small>
     {error && <p role="alert">{error}</p>}
     <div className="studioBar">
@@ -133,6 +145,9 @@ export function Studio(){
       </section>}
     {last.data.recommendation && <p className="binding" role="status">Proposal only · {last.data.recommendation}</p>}
     {last.data.assisted && <p className="binding" role="status">Assisted result · Inspect the final report in the timeline.</p>}
+    {rows.some(r=>r.data.diff) && <details><summary>Plan changes</summary>
+      {rows.filter(r=>r.data.diff).map((r,i)=><button key={i} onClick={()=>focus(r)}>Stage {i+1} · Reused {r.data.reused?.join(", ")||"none"} · Recheck {r.data.diff?.invalidated.join(", ")||"none"}</button>)}
+    </details>}
     <div className="board">
       <div>
         {nodes.length>0 && <section ref={graph} aria-label="Execution graph" className="dag">

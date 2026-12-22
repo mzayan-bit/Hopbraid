@@ -77,7 +77,16 @@ class Handler(BaseHTTPRequestHandler):
                     rows = playback(DB, data["run"])
             else:
                 rows = asyncio.run(
-                    investigate(DB, data["goal"], data["variant"], mode=data.get("mode", "pause"))
+                    investigate(
+                        DB,
+                        data["goal"],
+                        data["variant"],
+                        mode=data.get("mode", "pause"),
+                        strategy=data.get("strategy", "hybrid"),
+                        policy=data.get("policy", "targeted"),
+                        pause=data.get("pause", False),
+                        parent=data.get("parent"),
+                    )
                 )
         except (KeyError, ValueError, RecursionError, PermissionError):
             return self.send_error(400)

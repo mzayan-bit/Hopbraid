@@ -81,3 +81,7 @@ The experimental effect journal accepts host-authorized operations with current 
 In Workflow Studio, choose Missing evidence and Pause for input. The local demo asks which issue number belongs to the project and revision. Supply a confirmed number only when you have the missing fact. For the first synthetic deployment, the fixture author can confirm 5. The journal keeps the original blocked steps and labels the subsequent read as assisted. Open waiting run restores the latest waiting run saved in this browser. Proposal only ends with findings and a recommended next step without creating a waiting job.
 
 Studio uses the local operator identity on loopback. Its deterministic controls and the separate [frozen transfer pilot](research/transfer/PROTOCOL.md) have different purposes. The public pilot checksum verifies the manifest. Full regeneration requires the private bundle retained on the research machine.
+
+## Branch a development investigation
+
+In Workflow Studio select Pause after source, change Planning or Uncertainty, then select Branch from checkpoint. A child keeps the original fixture goal and source snapshot. Open Plan changes to inspect stage revisions, reuse and invalidated descendants. Reopen the waiting parent to try another branch. The checkpoint boundary is limited to immutable synthetic source and log reads. The parent remains unchanged. See the [paired planning screen](research/day08/README.md).

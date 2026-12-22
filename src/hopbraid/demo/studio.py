@@ -1,13 +1,15 @@
 """Compile a goal against eight synthetic investigations and record scoped read evidence."""
 
+from dataclasses import replace
 from pathlib import Path
 from secrets import token_bytes
 
 from hopbraid.contracts.workflow import Plan, Step
 from hopbraid.retrieval.bm25 import BM25
-from hopbraid.runtime.branches import MissingEvidence, Read, schedule
+from hopbraid.runtime.branches import MissingEvidence, Outcome, Read
 from hopbraid.runtime.egress import Level, Policy
 from hopbraid.runtime.journal import Journal, digest, encode, playback
+from hopbraid.runtime.planning import STRATEGIES, interpret
 
 from .lookup import gather, locate, requirement
 from .world import GOALS, fixture
@@ -15,7 +17,35 @@ from .world import GOALS, fixture
 BASE = {"workspace": "demo", "schema_version": "1"}
 
 
-async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
+async def investigate(
+    db: Path,
+    goal: str,
+    variant: str,
+    *,
+    mode="pause",
+    strategy="hybrid",
+    policy="targeted",
+    pause=False,
+    parent=None,
+    preferred=None,
+):
+    if (
+        strategy not in STRATEGIES
+        or policy not in ("immediate", "targeted")
+        or type(pause) is not bool
+    ):
+        raise ValueError("invalid planning configuration")
+    if pause and (mode == "proposal" or parent):
+        raise ValueError("cannot pause this run")
+    checkpoint = None
+    if parent is not None:
+        if not isinstance(parent, str) or not parent or not db.is_file():
+            raise ValueError("invalid parent")
+        history = playback(db, parent)
+        config = history[0]["data"]
+        if history[-1]["event"]["step"] != "checkpoint":
+            raise ValueError("expected paused parent")
+        goal, variant, mode = config["goal"], config["case"][-1], config["mode"]
     if mode not in ("pause", "proposal"):
         raise ValueError("unsupported handling")
     if variant not in ("A", "B", "C", "D") or not isinstance(goal, str):
@@ -29,7 +59,21 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
     direct = brief["namespace"] == "project"
     visible = "resolve" in brief["tools"]
     need = requirement(brief)
-    route = locate(service, need)
+    hidden = not direct and not visible and policy == "targeted"
+
+    def search():
+        found = locate(service, need)
+        if preferred in found.producers:
+            return replace(
+                found, producers=tuple(sorted(found.producers, key=lambda k: k != preferred))
+            )
+        return found
+
+    route = (
+        search()
+        if policy == "targeted" and not pause and (strategy == "complete" or not hidden)
+        else None
+    )
     resolutions = {}
     # Each edge is also the sole source of its argument at invocation time.
     edges = {
@@ -41,11 +85,11 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
     if mode == "proposal":
         del edges["remote"], edges["summary"]
     if not direct:
-        if route.searched:
+        if hidden:
             edges["discover"] = {"project": ("source", "project")}
         edges["resolve"] = {
             "reference": ("source", "reference"),
-            "available": ("discover" if route.searched else "source", "resolver"),
+            "available": ("discover" if hidden else "source", "resolver"),
         }
     edges["read"] = {"number": ("source", "reference") if direct else ("resolve", "number")}
     edges["report"] = {"issue": ("read", "issue"), "revision": ("logs", "revision")}
@@ -56,6 +100,7 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
 
     def bind(key):
         async def call(deps):
+            nonlocal route
             args = {name: deps[parent][field] for name, (parent, field) in edges[key].items()}
             arguments[key] = args
             if key == "source":
@@ -71,6 +116,8 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
                 )
                 raise RuntimeError("unexpected transfer")
             if key == "discover":
+                if route is None:
+                    route = search()
                 return {"resolver": bool(route.producers), "tools": list(route.producers)}
             if key == "resolve":
                 result = gather(service, need, route, log)
@@ -87,8 +134,14 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
         return call
 
     for key, bindings in edges.items():
-        rev = digest("studio/v1/" + key)
-        missing = ("project number",) if key == "resolve" and not route.producers else ()
+        rev = digest("studio/v2/" + key + encode(bindings) + (policy if key == "resolve" else ""))
+        missing = (
+            ("project number",)
+            if key == "resolve"
+            and (not hidden or strategy == "complete")
+            and (not route or not route.producers)
+            else ()
+        )
         steps.append(
             Step(
                 **BASE,
@@ -106,10 +159,24 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
         reason="synthetic read plan",
         steps=tuple(steps),
     )
+    if parent:
+        prior = Plan.model_validate_json(encode(history[-1]["data"]["snapshot"]))
+        if prior.definition_id != plan.definition_id or prior.catalog_digest != plan.catalog_digest:
+            raise ValueError("stale checkpoint")
+        cached = {}
+        for row in history:
+            key = row["event"]["step"]
+            if key in ("source", "logs") and row["data"]["status"] == "completed":
+                cached[key] = Outcome("completed", row["data"]["result"])
+                arguments[key] = row["data"]["arguments"]
+        checkpoint = (prior, cached)
     # Persist only the matched fixture goal, never the user's arbitrary search text.
     log = Journal(
         db,
         {
+            "strategy": strategy,
+            "policy": policy,
+            "parent": parent,
             "mode": mode,
             "case": case,
             "goal": brief["goal"],
@@ -135,7 +202,31 @@ async def investigate(db: Path, goal: str, variant: str, *, mode="pause"):
             },
         )
 
-    outcomes = await schedule(plan, reads, lambda _: grants, record)
+    def revision(current, diff, cached):
+        log.plan = current.plan_id
+        log.append(
+            "revised",
+            "plan-stage",
+            {"snapshot": current.model_dump(mode="json"), "diff": diff, "reused": cached},
+        )
+
+    current, outcomes = await interpret(
+        plan,
+        strategy,
+        reads,
+        lambda _: grants,
+        record,
+        revision,
+        checkpoint=checkpoint,
+        pause=pause,
+    )
+    if pause:
+        log.append(
+            "waiting",
+            "checkpoint",
+            {"snapshot": current.model_dump(mode="json"), "status": "paused"},
+        )
+        return playback(db, log.run)
     unresolved = any(o.status == "unresolved" for o in outcomes.values())
     state = outcomes["report"].status
     data = {
@@ -166,7 +257,11 @@ def clarify(db: Path, run: str, number: int, *, actor: str, readers: frozenset[s
     rows = playback(db, run)
     config = rows[0]["data"]
     last = rows[-1]
-    if config.get("mode") != "pause" or last["event"]["kind"] != "waiting":
+    if (
+        config.get("mode") != "pause"
+        or last["event"]["kind"] != "waiting"
+        or not last["data"].get("requirement")
+    ):
         raise ValueError("not awaiting clarification")
     service = fixture(config["case"])
     brief = service.brief

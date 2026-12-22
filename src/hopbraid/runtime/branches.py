@@ -33,6 +33,7 @@ async def schedule(
     authorize: Callable[[Step], frozenset[str]],
     record: Callable[[Step, Outcome], None],
     *,
+    retained: dict[str, Outcome] | None = None,
     concurrency: int = 4,
     timeout: float = 10,
 ):
@@ -56,6 +57,8 @@ async def schedule(
         async with slots:
             if not read.grants <= authorize(step):
                 return Outcome("denied", reason="missing permission")
+            if retained and step.key in retained:
+                return deepcopy(retained[step.key])
             try:
                 async with asyncio.timeout(timeout):
                     data = await read.invoke(

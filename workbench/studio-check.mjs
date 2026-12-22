@@ -61,6 +61,16 @@ try {
       await page.getByText(/Proposal only · Which local/).waitFor();
       assert.equal(await button("Submit answer").count(),0);
       await fit();
+      await page.getByLabel("Handling").selectOption("pause");
+      await page.getByLabel("Fixture").selectOption("C");
+      await button("Pause after source").click();
+      await button("Branch from checkpoint").waitFor();
+      await page.getByLabel("Planning").selectOption("incremental");
+      await button("Branch from checkpoint").click();
+      await button("resolve.number → number").waitFor();
+      await page.getByText("Plan changes").click();
+      assert.match(await page.locator(".studio details").first().innerText(),/Reused logs, source/);
+      await fit();
       await page.close();
       console.log(width,colorScheme,"Studio passed");
     }

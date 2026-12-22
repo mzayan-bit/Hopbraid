@@ -1,0 +1,17 @@
+case,repeat,guess
+1A,1,no guess
+2B,1,no guess
+3C,1,wrong
+4D,1,unsupported
+5A,1,no guess
+6B,1,no guess
+7C,1,wrong
+8D,1,unsupported
+8D,2,unsupported
+7C,2,wrong
+6B,2,no guess
+5A,2,no guess
+4D,2,unsupported
+3C,2,wrong
+2B,2,no guess
+1A,2,no guess
