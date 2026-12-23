@@ -85,3 +85,34 @@ Studio uses the local operator identity on loopback. Its deterministic controls 
 ## Branch a development investigation
 
 In Workflow Studio select Pause after source, change Planning or Uncertainty, then select Branch from checkpoint. A child keeps the original fixture goal and source snapshot. Open Plan changes to inspect stage revisions, reuse and invalidated descendants. Reopen the waiting parent to try another branch. The checkpoint boundary is limited to immutable synthetic source and log reads. The parent remains unchanged. See the [paired planning screen](research/day08/README.md).
+
+## Compile a read plan
+
+Run `make check` and then `.venv/bin/hopbraid plan examples/lookup.json`. The shared planner matches declared semantic fields within the same workspace. It returns a versioned plan, ranked IDs and a step-to-capability map. Unknown producers yield explicit requirements. No adapter is invoked during planning.
+
+```python
+from pathlib import Path
+from hopbraid.sdk import LOCAL, PlanRequest, compile_plan
+
+request = PlanRequest.model_validate_json(Path("examples/lookup.json").read_bytes())
+compiled = compile_plan(request, LOCAL)
+print(compiled.plan.plan_id, compiled.operations)
+```
+
+The local demonstration identity has only demo.read. The Studio server accepts the same JSON at POST /api/v1/plan with the X-Hopbraid header set to studio. The optional MCP extra exposes a stdio server via `uv run --locked --extra mcp python -m hopbraid.mcp_server`. Its plan tool takes one string named request_json. Use `make check-parity` to compare all four responses locally. The fixed local identity and origin checks do not provide multi-user authentication.
+
+Use `make check-managed` for a synthetic read across MCP stdio, a trusted Python resolver and a loopback OpenAPI service. The host assigns semantic fields to reviewed wire contracts and supplies a current identity on each read. The managed API compiles from the registry each time. Never treat a client-authored plan as an execution grant. Only flat read contracts are supported by this example.
+
+## Inspect the transfer pilot
+
+Choose Research in the workbench. Select a metric and family, then filter to failed attempts or inspect a redacted record alongside its paired outcome. The [pilot report](research/transfer/README.md) covers missing data, controlled outages and the absence of a measured safety improvement. Run `.venv/bin/python -m checks.verify_pilot` to recompute the published estimates offline.
+
+### Framework planning examples
+
+Run `make check-frameworks` with uv and Python 3.11. The [example](examples/framework_planning.py) passes a local request through a LangGraph node and the OpenAI Agents SDK function-tool invocation boundary, then checks both serialized plans against the library. The optional framework dependencies install separately. Tracing is disabled. No model, credentials or execution worker are needed.
+
+### Local Compose preview
+
+With Docker running, use `docker compose up --build --wait` and open http://127.0.0.1:19485. The first build downloads base images and dependencies. The container serves the synthetic workbench and planning endpoint with a fixed demo identity. Keep it on a trusted development machine and avoid sharing the container network with other services. Only the host loopback port is published. Never use the internal `--container` flag on the host.
+
+The SQLite journal lives in the named studio-data volume. Stop with `docker compose down` and restart with `docker compose up --wait`. Do not use the volume removal option if you want to preserve history. Container startup and restart recovery still need verification before release.

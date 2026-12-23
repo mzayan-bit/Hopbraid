@@ -1,0 +1,17 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "127.0.0.1:19485:19485"
+    volumes:
+      - studio-data:/app/artifacts
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:19485/', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+volumes:
+  studio-data:

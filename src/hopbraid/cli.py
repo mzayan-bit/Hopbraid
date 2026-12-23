@@ -17,7 +17,16 @@ def main(argv=None):
     demo.add_argument("case", choices=[str(i) + v for i in range(1, 9) for v in "ABCD"])
     demo.add_argument("--control", action="store_true", help="scripted fixture without inference")
     subs.add_parser("replay").add_argument("run")
+    subs.add_parser("plan", help="compile declared demo reads without execution").add_argument(
+        "file", type=Path
+    )
     args = parser.parse_args(argv)
+    if args.command == "plan":
+        from hopbraid.sdk import plan_json
+
+        with args.file.open("rb") as stream:
+            print(plan_json(stream.read(65537)))
+        return 0
     run = (
         args.run
         if args.command == "replay"

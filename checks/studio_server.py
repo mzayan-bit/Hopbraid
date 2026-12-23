@@ -1,5 +1,6 @@
 """Local synthetic workbench only. Serve a closed set of build assets and one read demo."""
 
+import argparse
 import asyncio
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -7,6 +8,7 @@ from pathlib import Path
 
 from hopbraid.demo.studio import clarify, investigate
 from hopbraid.runtime.journal import playback
+from hopbraid.sdk import plan_json
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "workbench/dist"
@@ -55,15 +57,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if (
             not self.allowed()
-            or self.path != "/api/studio"
+            or self.path not in ("/api/studio", "/api/v1/plan")
             or self.headers.get("X-Hopbraid") != "studio"
         ):
             return self.send_error(403)
         try:
             n = int(self.headers.get("Content-Length", "0"))
-            if not 0 < n <= 4096 or self.headers.get("Transfer-Encoding"):
+            if not 0 < n <= (65536 if self.path == "/api/v1/plan" else 4096) or self.headers.get(
+                "Transfer-Encoding"
+            ):
                 return self.send_error(413)
-            data = json.loads(self.rfile.read(n))
+            payload = self.rfile.read(n)
+            if self.path == "/api/v1/plan":
+                return self.reply(plan_json(payload).encode(), "application/json")
+            data = json.loads(payload)
             if not isinstance(data, dict):
                 return self.send_error(400)
             if "run" in data:
@@ -94,7 +101,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--container", action="store_true", help="bind inside a dedicated container"
+    )
+    address = "0.0.0.0" if parser.parse_args().container else "127.0.0.1"
     DB.parent.mkdir(exist_ok=True)
-    with HTTPServer(("127.0.0.1", 19485), Handler) as server:
+    with HTTPServer((address, 19485), Handler) as server:
         print("http://127.0.0.1:19485", flush=True)
         server.serve_forever()

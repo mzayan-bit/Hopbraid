@@ -1,0 +1,17 @@
+**
+!pyproject.toml
+!uv.lock
+!README.md
+!src/hopbraid/**/*.py
+!checks/studio_server.py
+!research/explorer.py
+!research/search_world.py
+!research/coverage_at.py
+!research/day04.json
+!research/day05/first-error.json
+!research/transfer/pilot.json
+!workbench/package*.json
+!workbench/index.html
+!workbench/tsconfig.json
+!workbench/src/*.tsx
+!workbench/src/*.css

@@ -1,0 +1,103 @@
+{
+  "schema_version": "1",
+  "workspace": "demo",
+  "goal": "find issue record",
+  "tools": [
+    {
+      "schema_version": "1",
+      "workspace": "demo",
+      "source": "mcp",
+      "provider": "sandbox",
+      "operation": "read_issue",
+      "description": "Read the issue record including owner",
+      "contract_digest": "f60250a18c2a4f455b3230e5e0068ed969dd43e2d111caa050a584331e8d9dcc",
+      "inputs": [
+        {
+          "schema_version": "1",
+          "workspace": "demo",
+          "path": "/local",
+          "kind": "integer",
+          "entity": "issue",
+          "namespace": "local",
+          "scope": "project",
+          "basis": "declared"
+        }
+      ],
+      "outputs": [
+        {
+          "schema_version": "1",
+          "workspace": "demo",
+          "path": "/record",
+          "kind": "object",
+          "entity": "issue",
+          "namespace": "record",
+          "scope": "project",
+          "basis": "declared"
+        }
+      ],
+      "effect": "read",
+      "permissions": [
+        "demo.read"
+      ]
+    },
+    {
+      "schema_version": "1",
+      "workspace": "demo",
+      "source": "python",
+      "provider": "sandbox",
+      "operation": "translate_issue",
+      "description": "Convert global reference to local number",
+      "contract_digest": "593e7a46fba32701ae567e7a179f9af33887c95f47a5115db00f45df10ecc285",
+      "inputs": [
+        {
+          "schema_version": "1",
+          "workspace": "demo",
+          "path": "/global",
+          "kind": "integer",
+          "entity": "issue",
+          "namespace": "global",
+          "scope": "project",
+          "basis": "declared"
+        }
+      ],
+      "outputs": [
+        {
+          "schema_version": "1",
+          "workspace": "demo",
+          "path": "/local",
+          "kind": "integer",
+          "entity": "issue",
+          "namespace": "local",
+          "scope": "project",
+          "basis": "declared"
+        }
+      ],
+      "effect": "read",
+      "permissions": [
+        "demo.read"
+      ]
+    }
+  ],
+  "known": [
+    {
+      "schema_version": "1",
+      "workspace": "demo",
+      "path": "/global",
+      "kind": "integer",
+      "entity": "issue",
+      "namespace": "global",
+      "scope": "project",
+      "basis": "declared"
+    }
+  ],
+  "target": {
+    "schema_version": "1",
+    "workspace": "demo",
+    "path": "/record",
+    "kind": "object",
+    "entity": "issue",
+    "namespace": "record",
+    "scope": "project",
+    "basis": "declared"
+  }
+}

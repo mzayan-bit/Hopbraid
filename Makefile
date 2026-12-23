@@ -40,3 +40,15 @@ studio: workbench
 .PHONY: check-recovery
 check-recovery:
 	uv run --locked python -I checks/recover_effect.py
+
+.PHONY: check-parity
+check-parity:
+	uv run --locked --extra mcp python -m checks.parity
+
+.PHONY: check-managed
+check-managed:
+	uv run --locked --extra mcp python -m research.managed_route
+
+.PHONY: check-frameworks
+check-frameworks:
+	OPENAI_AGENTS_DISABLE_TRACING=1 LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false uv run --no-project --python 3.11 --with-editable . --with langgraph==1.3.3 --with openai-agents==0.29.0 python -I examples/framework_planning.py

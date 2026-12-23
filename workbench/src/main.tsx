@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import catalog from "./catalog.generated.json";
 import "./style.css";
+import { Laboratory } from "./Laboratory";
 import { Studio } from "./Studio";
 import { Explorer } from "./Explorer";
 
@@ -38,9 +39,10 @@ function Catalog() {
         </svg>
         <strong>Hopbraid</strong><span> / </span> <button aria-pressed={view==="studio"} onClick={()=>toggle("studio")}>Studio</button>
         <button aria-pressed={view==="explorer"} onClick={()=>toggle("explorer")}>Capabilities</button>
+        <button aria-pressed={view==="research"} onClick={()=>toggle("research")}>Research</button>
         <button aria-pressed={view==="contracts"} onClick={()=>toggle("contracts")}>Contracts</button>
       </header>
-      {view==="studio" ? <Studio/> : view==="explorer" ? <Explorer/> : <main>
+      {view==="research" ? <Laboratory/> : view==="studio" ? <Studio/> : view==="explorer" ? <Explorer/> : <main>
         <nav aria-label="Record types">
           <div className="label">Python contracts</div>
           {(Object.keys(catalog) as Name[]).map(name =>

@@ -7,6 +7,7 @@ const browser = await chromium.launch({
   args: ["--disable-background-networking", "--disable-sync"],
 });
 const catalog = JSON.parse(await readFile("src/catalog.generated.json", "utf8"));
+const pilot = JSON.parse(await readFile("../research/transfer/pilot.json","utf8"));
 const errors = [];
 try {
   for (const width of [390, 768, 1440]) {
@@ -27,6 +28,22 @@ try {
       const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await fit();
       assert.match(await page.locator(".proof").innerText(), /archive-0/);
+      await page.getByRole("button",{name:"Research", exact:true}).click();
+      await page.getByRole("heading",{name:"Research Laboratory"}).waitFor();
+      assert.equal(await page.locator(".results button").count(),96);
+      await page.getByLabel("Study subset").selectOption("calendar");
+      await page.getByRole("button",{name:/Wrong access reduction/}).click();
+      assert.equal(await page.locator(".results button").count(),96);
+      await page.locator(".results button").last().click();
+      const detail=JSON.parse(await page.locator(".trial pre").textContent());
+      assert.deepEqual(detail,pilot.trials[detail.id-1]);
+      await page.locator(".trial summary").click();
+      await fit();
+      await page.getByLabel("Study subset").selectOption("all");
+      await page.getByRole("button",{name:/Solvable completion/}).click();
+      await page.getByRole("button",{name:"Failures only"}).click();
+      assert.equal(await page.locator(".results button").count(),pilot.trials.filter(r=>r.variant!=="D"&&!r.verified).length);
+      await fit();
       await page.getByRole("button",{name:"Capabilities", exact:true}).click();
       await fit();
       assert.match(await page.getByRole("status").innerText(), /Missing prerequisite/);
