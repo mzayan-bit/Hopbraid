@@ -20,7 +20,23 @@ def main(argv=None):
     subs.add_parser("plan", help="compile declared demo reads without execution").add_argument(
         "file", type=Path
     )
+    subs.add_parser("backup", help="copy a journal into a new snapshot").add_argument(
+        "destination", type=Path
+    )
+    subs.add_parser("restore", help="restore a snapshot to a new --db path").add_argument(
+        "source", type=Path
+    )
     args = parser.parse_args(argv)
+    if args.command in ("backup", "restore"):
+        from hopbraid.runtime.snapshot import snapshot
+
+        count = (
+            snapshot(args.db, args.destination)
+            if args.command == "backup"
+            else snapshot(args.source, args.db)
+        )
+        print(f"Verified {count} journal runs")
+        return 0
     if args.command == "plan":
         from hopbraid.sdk import plan_json
 
@@ -37,8 +53,8 @@ def main(argv=None):
         print(json.dumps(rows))
     else:
         config = rows[0]["data"]
-        print("SYNTHETIC", config["provider"], run)
-        print(config["source"]["goal"])
+        print("SYNTHETIC", config.get("provider", "studio"), run)
+        print(config.get("goal") or config.get("source", {}).get("goal", ""))
         for row in rows:
             e, data = row["event"], row["data"]
             origin = data.get("citation", data.get("from"))

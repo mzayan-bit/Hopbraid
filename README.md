@@ -115,7 +115,7 @@ Run `make check-frameworks` with uv and Python 3.11. The [example](examples/fram
 
 With Docker running, use `docker compose up --build --wait` and open http://127.0.0.1:19485. The first build downloads base images and dependencies. The container serves the synthetic workbench and planning endpoint with a fixed demo identity. Keep it on a trusted development machine and avoid sharing the container network with other services. Only the host loopback port is published. Never use the internal `--container` flag on the host.
 
-The SQLite journal lives in the named studio-data volume. Stop with `docker compose down` and restart with `docker compose up --wait`. Do not use the volume removal option if you want to preserve history. Container startup and restart recovery still need verification before release.
+The SQLite journal lives in the named studio-data volume. Stop with `docker compose down` and restart with `docker compose up --wait`. Do not use the volume removal option if you want to preserve history. The recovery check below exercises a synthetic investigation across container recreation.
 
 ### Generation support
 
@@ -124,3 +124,29 @@ The synthetic pilot used local Ollama. The separate `hopbraid.adapters.generatio
 Only trusted host code may configure an endpoint. Bind Ollama to local inference only. Other transports are disabled by default and require a verified free route, hybrid mode, public classification and a host review for secrets. These flags cannot validate a remote service or sanitize arbitrary inputs. No hosted transport is installed by the workbench. Missing usage or price stays unknown. Do not retry with an unmetered result or transfer to another provider after an outage.
 
 In Workflow Studio, open **Compare managed reads** to inspect the [recorded synthetic paths](research/managed-evidence.json). The second catalog exposes a Python mirror keyed by global reference instead of the numbered OpenAPI lookup. Expand a step for its input sources and output digest. Both final digests must match the independently resolved full issue, even though all three titles are identical. Reproduce with `make -s check-managed`. The primary plan and capability revision include the ephemeral HTTP port, so compare the citation and output digest across runs.
+
+### Journal backup and recovery
+
+For trusted local SQLite journals, use the installed CLI. Keep backup files private. They contain full demo evidence, including intermediate results. Store an independent copy on protected storage. These commands cover the event journal only. They do not export model files, configuration, credentials or private research data.
+
+```sh
+.venv/bin/hopbraid --db artifacts/studio.sqlite backup artifacts/snapshot.sqlite
+.venv/bin/hopbraid --db artifacts/recovered.sqlite restore artifacts/snapshot.sqlite
+.venv/bin/hopbraid --db artifacts/recovered.sqlite replay RUN_ID
+```
+
+The commands use SQLite backup, check database integrity and replay every event prefix before creating a new owner-only file. Choose unused names on a filesystem supporting hard links. Validation catches inconsistent payloads but cannot establish the authenticity of an untrusted file. Stop Studio before switching databases. Preserve the old directory, including SQLite sidecars, and put the verified copy in a new artifacts directory as studio.sqlite.
+
+For Compose, prefix the CLI commands with `docker compose exec -T studio`. Copy a backup out of the volume with `docker compose cp studio:/app/artifacts/snapshot.sqlite ./snapshot.sqlite` into a private directory. To rehearse recovery on an isolated demo project with the native core installed and the loopback port free, run the following from the checkout. Use a new receipt path on every run.
+
+```sh
+export COMPOSE_PROJECT_NAME=hopbraidrehearsal
+mkdir -p artifacts
+docker compose up --build --wait
+.venv/bin/python -m checks.studio_recovery begin artifacts/wait.json
+docker compose up --no-build --force-recreate --wait
+.venv/bin/python -m checks.studio_recovery verify artifacts/wait.json
+docker compose down
+```
+
+Create the host artifacts directory first if needed. The check compares the complete waiting history, supplies a known fixture answer and verifies the final replay. For native testing run the same two phases around a restart of `make studio`.
