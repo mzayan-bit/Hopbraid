@@ -116,3 +116,9 @@ Run `make check-frameworks` with uv and Python 3.11. The [example](examples/fram
 With Docker running, use `docker compose up --build --wait` and open http://127.0.0.1:19485. The first build downloads base images and dependencies. The container serves the synthetic workbench and planning endpoint with a fixed demo identity. Keep it on a trusted development machine and avoid sharing the container network with other services. Only the host loopback port is published. Never use the internal `--container` flag on the host.
 
 The SQLite journal lives in the named studio-data volume. Stop with `docker compose down` and restart with `docker compose up --wait`. Do not use the volume removal option if you want to preserve history. Container startup and restart recovery still need verification before release.
+
+### Generation support
+
+The synthetic pilot used local Ollama. The separate `hopbraid.adapters.generation` module tests single-turn text request and response shapes for Ollama, OpenAI chat, OpenRouter, compatible chat, Anthropic messages and Gemini content. All six translators use synthetic responses in the contract suite. No hosted service was contacted or certified. Structured tool turns, streaming, remote credentials and MLX are outside this check.
+
+Only trusted host code may configure an endpoint. Bind Ollama to local inference only. Other transports are disabled by default and require a verified free route, hybrid mode, public classification and a host review for secrets. These flags cannot validate a remote service or sanitize arbitrary inputs. No hosted transport is installed by the workbench. Missing usage or price stays unknown. Do not retry with an unmetered result or transfer to another provider after an outage.
