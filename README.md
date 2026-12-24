@@ -150,3 +150,9 @@ docker compose down
 ```
 
 Create the host artifacts directory first if needed. The check compares the complete waiting history, supplies a known fixture answer and verifies the final replay. For native testing run the same two phases around a restart of `make studio`.
+
+### Comparing Studio histories
+
+Open **Recent runs** for the latest local Studio records, or **Replay journal** for the displayed run. Replay reads persisted events only. **Run fresh** resolves the saved synthetic case and repeats authorized reads under its recorded settings. It never imports a previous clarification, checkpoint result or approval.
+
+For a branch, choose **Pause after source**, change planning or uncertainty, then select **Branch from checkpoint**. Only stable source and log observations from this fixture are eligible for reuse. Open **Compare source and current run** to inspect step dependencies, outcomes and revisions. The comparison verifies the source prefix captured at creation, even if that source later receives an answer. Older histories without the prefix digest cannot be compared this way. The demo has no external write path or multi-user authentication.

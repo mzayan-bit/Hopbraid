@@ -4,8 +4,9 @@ import firstError from "../../research/day05/first-error.json";
 import "./studio.css";
 
 type Row = {
-  event: {step:string; recorded_at:string; sequence:number; run_id:string; kind:string; evidence:string[]};
+  event: {plan_id:string; step:string; recorded_at:string; sequence:number; run_id:string; kind:string; evidence:string[]};
   data: {
+    definition?:string; parent?:string; fresh_from?:string; source_digest?:string; strategy?:string; policy?:string; revision?:string; mode?:string;
     reused?:string[]; diff?:{invalidated:string[]}; recommendation?:string; assisted?:boolean; requirement?:{question:string}; status?:string; reason?:string; goal?:string; case?:string;
     bindings?:Record<string,[string,string]>; arguments?:Record<string,unknown>;
     result?:Record<string,unknown>; missing?:string[];
@@ -34,6 +35,34 @@ function Evidence({row,link}:{row:Row;link?:Link}){
   </aside>;
 }
 
+function CompareRuns({before,after}:{before:Row[];after:Row[]}){
+  const byStep=(rows:Row[])=>new Map(rows.filter(r=>r.data.bindings).map(row=>[title(row),row]));
+  const a=byStep(before),b=byStep(after);
+  const keys=[...new Set([...a.keys(),...b.keys()])];
+  const [picked,pick]=useState(keys[0]);
+  const describe=(row?:Row)=>row?Object.values(row.data.bindings??{}).map(([node,field])=>node+"."+field).join(", ")||"Input":"—";
+  return <details className="lineage">
+    <summary>Compare source and current run</summary>
+    <p>{after[0].data.parent?"Branch from checkpoint":"Fresh execution"} · source history digest <code>{after[0].data.source_digest}</code></p>
+    <div className="runPair">
+      {[before,after].map((rows,i)=><section key={i}>
+        <strong>{i?"Current":"Source"} · {rows[0].data.strategy}</strong>
+        <p>{rows[0].data.policy} · {status(rows.at(-1)!)}</p>
+        <small>Run {rows[0].event.run_id}<br/>Definition {rows[0].data.definition??"unrecorded"}<br/>Final plan {rows.at(-1)!.event.plan_id}</small>
+      </section>)}
+    </div>
+    {keys.map(key=>{
+      const left=a.get(key),right=b.get(key);
+      const changed=!left||!right||left.data.revision!==right.data.revision||status(left)!==status(right)||pretty(left.data.bindings)!==pretty(right.data.bindings)||pretty(left.data.result)!==pretty(right.data.result);
+      return <button key={key} className="runPair" aria-pressed={key===picked} onClick={()=>pick(key)}>
+        <span>{key} · {left?status(left):"absent"}<br/>{describe(left)}</span>
+        <span>{!left?"Added":!right?"Removed":changed?"Changed":"Retained"} · {right?status(right):"absent"}<br/>{describe(right)}</span>
+      </button>;
+    })}
+    <div className="runPair">{[a,b].map((steps,i)=><pre key={i}>{pretty(steps.get(picked))??"Step absent"}</pre>)}</div>
+  </details>;
+}
+
 export function Studio(){
   const graph=useRef<HTMLElement>(null);
   const [paths,draw]=useState<string[]>([]);
@@ -45,6 +74,17 @@ export function Studio(){
   const [saved,setSaved]=useState(()=>localStorage.getItem("hopbraid.waiting"));
   const [variant,setVariant]=useState("C");
   const [rows,setRows]=useState<Row[]>(original);
+  const [history,list]=useState<{run:string;case:string;state:string;started:string;strategy:string}[]>();
+  async function recent(){
+    setBusy(true);setError("");
+    try{
+      const response=await fetch("/api/studio",{method:"POST",headers:{"Content-Type":"application/json","X-Hopbraid":"studio"},body:JSON.stringify({recent:true})});
+      if(!response.ok)throw Error();
+      list(await response.json());
+    }catch{setError("Local journal index unavailable.");}
+    finally{setBusy(false);}
+  }
+  const [source,setSource]=useState<Row[]>();
   const [selected,select]=useState<Row>(original[2]);
   const [link,setLink]=useState<Link>();
   const [busy,setBusy]=useState(false);
@@ -58,21 +98,29 @@ export function Studio(){
     }else if(saved===items[0].event.run_id){
       localStorage.removeItem("hopbraid.waiting"); setSaved(null);
     }
-    setAnswer("");
+    list(undefined);setSource(undefined); setAnswer("");
     setRows(items); setReplayed(replay); setError("");
     focus(items===original?items[2]:items.find(x=>title(x)==="read")??items[0]);
   }
-  async function execute(replay=false,respond=false,run=rows[0].event.run_id,pause=false,branch=false){
+  async function execute(replay=false,respond=false,run=rows[0].event.run_id,pause=false,branch=false,fresh=false){
     setBusy(true); setError("");
     try{
       const response=await fetch("/api/studio",{method:"POST",
         headers:{"Content-Type":"application/json","X-Hopbraid":"studio"},
-        body:JSON.stringify(respond?{run,answer:Number(answer)}:replay?{run}:{goal,variant,mode,strategy,policy,pause,parent:branch?run:undefined})});
+        body:JSON.stringify(respond?{run,answer:Number(answer)}:replay?{run}:{goal,variant,mode,strategy,policy,pause,parent:branch?run:undefined,fresh:fresh?run:undefined})});
+      if(response.status===409){setError(response.statusText||"Checkpoint is not eligible. Run fresh.");return;}
       if(response.status===400){ setError(respond?"Check the project number or reload the latest journal.":"No matching investigation. Try deployment, rollback or incident."); return; }
       if(!response.ok) throw Error();
       const items=await response.json();
       if(!Array.isArray(items)||!items.length) throw Error();
-      display(items,replay);
+      const prior=items[0].data.parent??items[0].data.fresh_from;
+      let comparison;
+      if(prior){
+        const history=await fetch("/api/studio",{method:"POST",headers:{"Content-Type":"application/json","X-Hopbraid":"studio"},body:JSON.stringify({source_of:items[0].event.run_id})});
+        if(history.ok) comparison=await history.json();
+      }
+      display(items,replay); setSource(comparison);
+      if(prior&&!comparison)setError("Source prefix unavailable or unverified. Comparison withheld.");
     }catch{setError("Studio service unavailable. Start make studio and open the local workbench.");}
     finally{ setBusy(false); }
   }
@@ -132,9 +180,21 @@ export function Studio(){
     <div className="studioBar">
       <div className="label">{rows===original?"Recorded failure · Qwen3 8B · 1C":(replayed?"Historical replay":"Control run")+" · "+rows[0].data.case}</div>
       {saved && saved!==rows[0].event.run_id && <button disabled={busy} onClick={()=>execute(true,false,saved)}>Open waiting run</button>}
+      <button disabled={busy} onClick={()=>history?list(undefined):recent()}>{history?"Close history":"Recent runs"}</button>
       <button disabled={busy} onClick={()=>display(original,true)}>Inspect first error</button>
-      {rows!==original && <button disabled={busy} onClick={()=>execute(true)}>Replay journal</button>}
+      {rows!==original && <>
+        <button disabled={busy} onClick={()=>execute(true)}>Replay journal</button>
+        <button disabled={busy} onClick={()=>execute(false,false,undefined,false,false,true)}>Run fresh</button>
+      </>}
     </div>
+    {history && <section className="recentRuns" aria-label="Recent local runs">
+      {history.length===0 && <p>No Studio runs recorded.</p>}
+      {history.map(item=><button key={item.run} disabled={busy} onClick={()=>execute(true,false,item.run)}>
+        {item.case} · {item.strategy} · {item.state} · {new Date(item.started).toLocaleString()} · {item.run.slice(0,8)}
+      </button>)}
+    </section>}
+    {source && <CompareRuns key={rows[0].event.run_id} before={source} after={rows}/>}
+    {rows!==original && last.event.step!=="checkpoint" && <small>Reuse requires a checkpoint paused after source. Run fresh repeats local reads with current permissions.</small>}
     {rows===original?<p className="warning">The global reference 46 was used as a project number. Call #3 returned archive-0 instead of demo-r7. Select a timeline entry to inspect its evidence.</p>:
     <h2>{rows[0].data.goal}</h2>}
     {last.event.kind==="waiting" && last.data.requirement &&

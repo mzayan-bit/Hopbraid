@@ -6,7 +6,7 @@ import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from hopbraid.demo.studio import clarify, investigate
+from hopbraid.demo.studio import Ineligible, clarify, investigate, recent, source_history
 from hopbraid.runtime.journal import playback
 from hopbraid.sdk import plan_json
 
@@ -73,7 +73,11 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(payload)
             if not isinstance(data, dict):
                 return self.send_error(400)
-            if "run" in data:
+            if data == {"recent": True}:
+                rows = recent(DB)
+            elif "source_of" in data and isinstance(data["source_of"], str) and DB.is_file():
+                rows = source_history(DB, data["source_of"])
+            elif "run" in data:
                 if not isinstance(data["run"], str) or not DB.is_file():
                     return self.send_error(400)
                 if "answer" in data:
@@ -93,8 +97,11 @@ class Handler(BaseHTTPRequestHandler):
                         policy=data.get("policy", "targeted"),
                         pause=data.get("pause", False),
                         parent=data.get("parent"),
+                        fresh=data.get("fresh"),
                     )
                 )
+        except Ineligible as exc:
+            return self.send_error(409, str(exc))
         except (KeyError, ValueError, RecursionError, PermissionError):
             return self.send_error(400)
         self.reply(json.dumps(rows).encode(), "application/json")

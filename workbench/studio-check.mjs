@@ -80,6 +80,17 @@ try {
       await button("resolve.number → number").waitFor();
       await page.getByText("Plan changes").click();
       assert.match(await page.locator(".studio details").filter({hasText:"Plan changes"}).innerText(),/Reused logs, source/);
+      await page.getByText("Compare source and current run").click();
+      await page.locator(".lineage button").filter({hasText:"read · absent"}).first().click();
+      assert.match(await page.locator(".lineage pre").last().innerText(),/team-2/);
+      await fit();
+      await button("Run fresh").click();
+      await page.getByText("Compare source and current run").click();
+      await page.getByText(/Fresh execution · source history digest/).waitFor();
+      await button("Recent runs").click();
+      await page.locator(".recentRuns button").first().click();
+      await page.getByText(/Historical replay/).waitFor();
+      await fit();
       await fit();
       await page.close();
       console.log(width,colorScheme,"Studio passed");

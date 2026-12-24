@@ -17,6 +17,14 @@ from .world import GOALS, fixture
 BASE = {"workspace": "demo", "schema_version": "1"}
 
 
+class Ineligible(ValueError):
+    """A safe, fixed explanation for the local workbench."""
+
+
+def demo_grants():
+    return frozenset({"demo.read"})
+
+
 async def investigate(
     db: Path,
     goal: str,
@@ -28,6 +36,8 @@ async def investigate(
     pause=False,
     parent=None,
     preferred=None,
+    fresh=None,
+    authority=demo_grants,
 ):
     if (
         strategy not in STRATEGIES
@@ -38,14 +48,33 @@ async def investigate(
     if pause and (mode == "proposal" or parent):
         raise ValueError("cannot pause this run")
     checkpoint = None
-    if parent is not None:
-        if not isinstance(parent, str) or not parent or not db.is_file():
-            raise ValueError("invalid parent")
-        history = playback(db, parent)
+    if fresh is not None and (parent is not None or pause):
+        raise Ineligible("Choose either fresh execution or checkpoint reuse.")
+    origin = parent if parent is not None else fresh
+    if origin is not None:
+        if not isinstance(origin, str) or not origin or not db.is_file():
+            raise Ineligible("Source run is unavailable.")
+        history = playback(db, origin)
         config = history[0]["data"]
-        if history[-1]["event"]["step"] != "checkpoint":
-            raise ValueError("expected paused parent")
+        if (
+            config.get("synthetic") is not True
+            or "strategy" not in config
+            or any(
+                row["event"]["workspace"] != "demo" or row["event"]["actor"] != "local"
+                for row in history
+            )
+        ):
+            raise Ineligible("Only local Studio read histories are eligible.")
+        if parent is not None and (
+            history[-1]["event"]["step"] != "checkpoint"
+            or history[-1]["event"]["kind"] != "waiting"
+        ):
+            raise Ineligible("Checkpoint reuse requires a run paused after source.")
         goal, variant, mode = config["goal"], config["case"][-1], config["mode"]
+        if fresh is not None:
+            strategy, policy = config["strategy"], config["policy"]
+    if "demo.read" not in authority():
+        raise PermissionError("current read permission required")
     if mode not in ("pause", "proposal"):
         raise ValueError("unsupported handling")
     if variant not in ("A", "B", "C", "D") or not isinstance(goal, str):
@@ -162,7 +191,7 @@ async def investigate(
     if parent:
         prior = Plan.model_validate_json(encode(history[-1]["data"]["snapshot"]))
         if prior.definition_id != plan.definition_id or prior.catalog_digest != plan.catalog_digest:
-            raise ValueError("stale checkpoint")
+            raise Ineligible("Source catalog or definition changed. Run fresh.")
         cached = {}
         for row in history:
             key = row["event"]["step"]
@@ -177,6 +206,10 @@ async def investigate(
             "strategy": strategy,
             "policy": policy,
             "parent": parent,
+            "fresh_from": fresh,
+            "definition": plan.definition_id,
+            "source_length": len(history) if origin else None,
+            "source_digest": digest(encode({"history": history})) if origin else None,
             "mode": mode,
             "case": case,
             "goal": brief["goal"],
@@ -214,7 +247,7 @@ async def investigate(
         plan,
         strategy,
         reads,
-        lambda _: grants,
+        lambda _: authority(),
         record,
         revision,
         checkpoint=checkpoint,
@@ -309,3 +342,51 @@ def clarify(db: Path, run: str, number: int, *, actor: str, readers: frozenset[s
     ]
     complete_waiting(db, rows, actor, events)
     return playback(db, run)
+
+
+def source_history(db: Path, child: str):
+    """Retrieve exactly the prefix observed when a branch or fresh execution was created."""
+    config = playback(db, child)[0]["data"]
+    run = config.get("parent") or config.get("fresh_from")
+    count = config.get("source_length")
+    if not run or type(count) is not int or count < 1:
+        raise Ineligible("No verified source prefix was recorded.")
+    prefix = playback(db, run)[:count]
+    if len(prefix) != count or digest(encode({"history": prefix})) != config.get("source_digest"):
+        raise Ineligible("Source history does not match its recorded digest.")
+    return prefix
+
+
+def recent(db: Path):
+    """List local Studio runs only, without exposing payloads or raw goal text."""
+    import sqlite3
+    from contextlib import closing
+
+    if not db.is_file():
+        return []
+    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as con:
+        runs = con.execute(
+            "SELECT run FROM demo_events WHERE seq=1 ORDER BY rowid DESC LIMIT 30"
+        ).fetchall()
+    items = []
+    for (run,) in runs:
+        rows = playback(db, run)
+        config = rows[0]["data"]
+        if (
+            config.get("synthetic") is not True
+            or "strategy" not in config
+            or any(
+                r["event"]["workspace"] != "demo" or r["event"]["actor"] != "local" for r in rows
+            )
+        ):
+            continue
+        items.append(
+            {
+                "run": run,
+                "case": config["case"],
+                "strategy": config["strategy"],
+                "state": rows[-1]["event"]["kind"],
+                "started": rows[0]["event"]["recorded_at"],
+            }
+        )
+    return items

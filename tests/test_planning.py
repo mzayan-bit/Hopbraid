@@ -48,3 +48,48 @@ def test_local_repair_rechecks_consumers(tmp_path):
     assert set(stages[1]["data"]["diff"]["invalidated"]) == {"read", "resolve", "report"}
     assert "logs" in stages[1]["data"]["reused"]
     assert rows[-1]["data"]["findings"]["read"]["issue"]["number"] == 5
+
+
+def test_fresh_run_is_independent_and_requires_current_access(tmp_path, monkeypatch):
+    from hopbraid.demo.studio import Ineligible
+    from hopbraid.demo.world import Service
+    from hopbraid.runtime.journal import digest, encode
+
+    db = tmp_path / "fresh.db"
+    original = asyncio.run(investigate(db, GOALS[0], "C", strategy="incremental"))
+    run = original[0]["event"]["run_id"]
+    calls = []
+    read = Service.read
+
+    def watch(self, number):
+        calls.append(number)
+        return read(self, number)
+
+    monkeypatch.setattr(Service, "read", watch)
+    with pytest.raises(Ineligible, match="paused after source"):
+        asyncio.run(investigate(db, "", "", parent=run))
+    with pytest.raises(PermissionError):
+        asyncio.run(investigate(db, "", "", fresh=run, authority=frozenset))
+    assert not calls
+    child = asyncio.run(investigate(db, "", "", fresh=run))
+    assert child[0]["event"]["run_id"] != run
+    config = child[0]["data"]
+    assert config["source_digest"] == digest(encode({"history": original}))
+    assert config["fresh_from"] == run and config["strategy"] == "incremental"
+    assert child[1]["data"]["reused"] == []
+    assert child[-1]["event"]["kind"] == "finished" and calls == [5]
+    assert playback(db, run) == original and calls == [5]
+
+
+def test_source_prefix_survives_later_answer(tmp_path):
+    from hopbraid.demo.studio import clarify, recent, source_history
+
+    db = tmp_path / "journal.db"
+    assert recent(db) == []
+    paused = asyncio.run(investigate(db, GOALS[0], "D"))
+    run = paused[0]["event"]["run_id"]
+    fresh = asyncio.run(investigate(db, "", "", fresh=run))
+    child = fresh[0]["event"]["run_id"]
+    clarify(db, run, 5, actor="local", readers=frozenset({"local"}))
+    assert source_history(db, child) == paused
+    assert [(r["run"], r["state"]) for r in recent(db)] == [(child, "waiting"), (run, "finished")]
