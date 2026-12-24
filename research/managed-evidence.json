@@ -1,0 +1,85 @@
+{
+  "synthetic": true,
+  "primary": {
+    "plan_id": "67d9af2e519b6b1f36e8a165cffc59f2412314b46bf75277b9b36f900235eaac",
+    "value": "Rollout failed",
+    "evidence": [
+      {
+        "step": "step-1",
+        "capability": "lab/mcp/fixture/deployment",
+        "sources": {},
+        "revision": "825906228b330cecd3e0ad0049a49be6fda55fb77dda11a5515a071d96116b58",
+        "output_digest": "6f95c3fbc8413fbc48c1664d835cabb36a177eb31a55736527f8ad5daef131d9"
+      },
+      {
+        "step": "step-2",
+        "capability": "lab/python/fixture/local_number",
+        "sources": {
+          "global_id": [
+            "step-1.issue_global_id"
+          ],
+          "project": [
+            "step-1.project"
+          ]
+        },
+        "revision": "ec3a4c9c786a2b2f7adc0e0cb74522b46646fcf2891faef61b45d033ea21ed18",
+        "output_digest": "087e65584f8a465f53413cf3ceea6b21e2b9476859e0046d5d01f2b69744874d"
+      },
+      {
+        "step": "step-3",
+        "capability": "lab/openapi/fixture/get_issue",
+        "sources": {
+          "iid": [
+            "step-2.iid"
+          ],
+          "project": [
+            "step-1.project"
+          ]
+        },
+        "revision": "ef78a7b0ffaa1bf0b3a92d9912b1ca35624d90eb3954864a2d47fd43497240a7",
+        "output_digest": "4c9b604edd819d05ccaac2323b7713aad9eebab1a596df16bff3ec32590e2c9a"
+      }
+    ],
+    "citation": {
+      "project": 42,
+      "id": 46,
+      "iid": 5,
+      "revision": "demo-r7",
+      "title": "Rollout failed"
+    }
+  },
+  "mirror": {
+    "plan_id": "ce40c4f4777bc1439b8fcbb79eca0a0c16619388c2dd29c4ea0f7dd79fd65bb9",
+    "value": "Rollout failed",
+    "evidence": [
+      {
+        "step": "step-1",
+        "capability": "lab/mcp/fixture/deployment",
+        "sources": {},
+        "revision": "825906228b330cecd3e0ad0049a49be6fda55fb77dda11a5515a071d96116b58",
+        "output_digest": "6f95c3fbc8413fbc48c1664d835cabb36a177eb31a55736527f8ad5daef131d9"
+      },
+      {
+        "step": "step-2",
+        "capability": "lab/python/fixture/issue_by_reference",
+        "sources": {
+          "global_id": [
+            "step-1.issue_global_id"
+          ],
+          "project": [
+            "step-1.project"
+          ]
+        },
+        "revision": "f79e7f11f6253c64c49bedcab8512726139d4966c49c156bf9ff108eec5feedc",
+        "output_digest": "4c9b604edd819d05ccaac2323b7713aad9eebab1a596df16bff3ec32590e2c9a"
+      }
+    ],
+    "citation": {
+      "project": 42,
+      "id": 46,
+      "iid": 5,
+      "revision": "demo-r7",
+      "title": "Rollout failed"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { ManagedEvidence } from "./ManagedEvidence";
 import { useLayoutEffect, useRef, useState } from "react";
 import firstError from "../../research/day05/first-error.json";
 import "./studio.css";
@@ -104,6 +105,7 @@ export function Studio(){
   return <div className="explore studio">
     <div className="label">Local · synthetic investigations</div>
     <h1>Workflow Studio</h1>
+    <ManagedEvidence/>
     <form onSubmit={e=>{e.preventDefault();void execute();}}>
       <label>Investigation goal<input required maxLength={400} value={goal} onChange={e=>setGoal(e.target.value)}/></label>
       <label>Fixture<select value={variant} onChange={e=>setVariant(e.target.value)}>

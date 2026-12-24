@@ -66,3 +66,27 @@ def test_discovered_read_and_grant_revocation():
     with pytest.raises(PermissionError):
         asyncio.run(investigate(registry, current, "issue owner", target))
     assert calls == ["source"]
+
+
+def test_recorded_routes_identify_same_record_despite_title_collision():
+    import json
+    from pathlib import Path
+
+    from hopbraid.runtime.journal import digest, encode
+
+    root = Path(__file__).resolve().parents[1] / "research"
+    world = json.loads((root / "fixtures/issue-collision.json").read_text())
+    report = json.loads((root / "managed-evidence.json").read_text())
+    source = world["deployment"]
+    (expected,) = [
+        r
+        for r in world["issues"]
+        if r["project"] == source["project"] and r["id"] == source["issue_global_id"]
+    ]
+    assert len([r for r in world["issues"] if r["title"] == expected["title"]]) > 1
+    for key, path in [("primary", ["mcp", "python", "openapi"]), ("mirror", ["mcp", "python"])]:
+        route = report[key]
+        assert route["citation"] == expected
+        assert route["value"] == expected["title"]
+        assert [step["capability"].split("/")[1] for step in route["evidence"]] == path
+        assert route["evidence"][-1]["output_digest"] == digest(encode(expected))

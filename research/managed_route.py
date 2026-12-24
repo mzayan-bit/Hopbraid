@@ -1,7 +1,9 @@
 """Run the three real local transports using the shared metadata compiler."""
 
 import asyncio
+import json
 import sys
+from dataclasses import asdict
 from http.server import HTTPServer
 from threading import Thread
 
@@ -17,7 +19,14 @@ from hopbraid.sdk import Identity
 from research.local_route import PATH, WORLD, Issues, document, local_number
 
 
-async def exercise(client, port):
+def issue_by_reference(project: int, global_id: int) -> dict:
+    """Read the issue by its project and global reference from a trusted mirror."""
+    return next(
+        row.copy() for row in WORLD["issues"] if (row["project"], row["id"]) == (project, global_id)
+    )
+
+
+async def exercise(client, port, *, mirror=False):
     registry = Registry("lab")
     config = {"workspace": "lab", "provider": "fixture", "permission": "fixture.read"}
     project = ("project", "id", "demo")
@@ -30,23 +39,48 @@ async def exercise(client, port):
             {("outputs", "project"): project, ("outputs", "issue_global_id"): ref},
         )
     )
-    outputs = {"type": "object", "properties": {"iid": {"type": "integer"}}, "required": ["iid"]}
-    registry.register(
-        annotate(
-            python_read(local_number, version="1", outputs=outputs, **config),
-            {
-                ("inputs", "project"): project,
-                ("inputs", "global_id"): ref,
-                ("outputs", "iid"): local,
-            },
+    if mirror:
+        properties = {
+            name: {"type": "integer" if name in ("project", "id", "iid") else "string"}
+            for name in ("project", "id", "iid", "revision", "title")
+        }
+        schema = {"type": "object", "properties": properties, "required": list(properties)}
+        issue = registry.register(
+            annotate(
+                python_read(issue_by_reference, version="1", outputs=schema, **config),
+                {
+                    ("inputs", "project"): project,
+                    ("inputs", "global_id"): ref,
+                    ("outputs", "title"): title,
+                },
+            )
         )
-    )
-    issue = registry.register(
-        annotate(
-            local_get(document(port), port=port, path=PATH, **config),
-            {("inputs", "project"): project, ("inputs", "iid"): local, ("outputs", "title"): title},
+    else:
+        outputs = {
+            "type": "object",
+            "properties": {"iid": {"type": "integer"}},
+            "required": ["iid"],
+        }
+        registry.register(
+            annotate(
+                python_read(local_number, version="1", outputs=outputs, **config),
+                {
+                    ("inputs", "project"): project,
+                    ("inputs", "global_id"): ref,
+                    ("outputs", "iid"): local,
+                },
+            )
         )
-    )
+        issue = registry.register(
+            annotate(
+                local_get(document(port), port=port, path=PATH, **config),
+                {
+                    ("inputs", "project"): project,
+                    ("inputs", "iid"): local,
+                    ("outputs", "title"): title,
+                },
+            )
+        )
     identity = Identity("lab", "local", frozenset({"fixture.read"}))
     target = next(f for f in issue.outputs if f.path == "title")
     result = await investigate(
@@ -57,11 +91,13 @@ async def exercise(client, port):
     expected = next(
         row for row in WORLD["issues"] if row["id"] == WORLD["deployment"]["issue_global_id"]
     )
-    if len(result.evidence) != 3 or result.evidence[-1]["output_digest"] != digest(
-        encode(expected)
+    if (
+        result.value != expected["title"]
+        or len(result.evidence) != (2 if mirror else 3)
+        or result.evidence[-1]["output_digest"] != digest(encode(expected))
     ):
         raise ValueError("wrong identity or route")
-    print("Verified", result.plan_id, result.value, [r["capability"] for r in result.evidence])
+    return asdict(result) | {"citation": expected}
 
 
 async def main(port):
@@ -74,7 +110,9 @@ async def main(port):
         ClientSession(*streams) as session,
     ):
         await session.initialize()
-        await exercise(session, port)
+        primary = await exercise(session, port)
+        alternate = await exercise(session, port, mirror=True)
+        print(json.dumps({"synthetic": True, "primary": primary, "mirror": alternate}, indent=2))
 
 
 if __name__ == "__main__":

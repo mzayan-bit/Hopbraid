@@ -37,3 +37,8 @@
 
 .studio form.clarify { grid-template-columns:minmax(0,1fr) auto; }
 @media(max-width:900px){ .studio form, .studio form.clarify { grid-template-columns:minmax(0,1fr); } }
+.managed{margin:1rem 0;padding:.85rem;border:1px solid currentColor;border-radius:.5rem;overflow-wrap:anywhere}
+.managed summary{cursor:pointer;padding:.35rem 0}
+.managed pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.managed [aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+.managed code{font-size:.83rem}

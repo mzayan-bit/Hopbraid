@@ -27,6 +27,16 @@ try {
       await page.goto(url);
       const button=name=>page.getByRole("button",{name,exact:true});
       const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      const compare=page.locator(".managed > summary");
+      await compare.click();
+      await page.getByText("step-3 · get_issue").click();
+      assert.match(await page.locator(".managed pre").last().innerText(),/step-2.iid/);
+      const hash=await page.locator(".managed code").first().innerText();
+      await button("MCP → Python mirror").click();
+      await page.getByText("Global ID 46 · demo-r7 · 2 reads").waitFor();
+      assert.equal(await page.locator(".managed code").first().innerText(),hash);
+      await fit();
+      await compare.click();
       await page.getByLabel("Investigation goal").fill("deployment owner");
       await button("Run control").click();
       await button("resolve.number → number").waitFor();
@@ -69,7 +79,7 @@ try {
       await button("Branch from checkpoint").click();
       await button("resolve.number → number").waitFor();
       await page.getByText("Plan changes").click();
-      assert.match(await page.locator(".studio details").first().innerText(),/Reused logs, source/);
+      assert.match(await page.locator(".studio details").filter({hasText:"Plan changes"}).innerText(),/Reused logs, source/);
       await fit();
       await page.close();
       console.log(width,colorScheme,"Studio passed");
