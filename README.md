@@ -156,3 +156,9 @@ Create the host artifacts directory first if needed. The check compares the comp
 Open **Recent runs** for the latest local Studio records, or **Replay journal** for the displayed run. Replay reads persisted events only. **Run fresh** resolves the saved synthetic case and repeats authorized reads under its recorded settings. It never imports a previous clarification, checkpoint result or approval.
 
 For a branch, choose **Pause after source**, change planning or uncertainty, then select **Branch from checkpoint**. Only stable source and log observations from this fixture are eligible for reuse. Open **Compare source and current run** to inspect step dependencies, outcomes and revisions. The comparison verifies the source prefix captured at creation, even if that source later receives an answer. Older histories without the prefix digest cannot be compared this way. The demo has no external write path or multi-user authentication.
+
+### Checking the network boundary
+
+Run `make check-transfers` for a loopback receiver with positive controls before and after the test. The fixture expects zero accepted transfers in offline mode, one public tool transfer in local inference mode and that tool plus one public synthetic generation in hybrid mode. It exercises failed local inference, repeated denials, unknown destinations, secret markers and blocked telemetry. The optional policy audit callback receives a configured route ID, mode, classification, purpose, byte count and dispatch state. Use opaque route IDs without credentials. A delivery error does not prove the receiver did nothing.
+
+On macOS, `make check-boundary` separately checks a sandboxed child process against a reachable receiver. These checks cover the policy gateway and a test process only. The default Compose service does not enforce OS-wide offline isolation, and arbitrary third-party code is outside this boundary.

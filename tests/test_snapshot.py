@@ -37,3 +37,19 @@ def test_no_partial_destination_on_corruption(tmp_path):
     with pytest.raises(ValueError):
         snapshot(live, tmp_path / "copy")
     assert not (tmp_path / "copy").exists()
+
+
+def test_raw_query_is_absent_from_index_backup_replay_and_cli(tmp_path, capsys):
+    from hopbraid.demo.studio import recent
+    from hopbraid.runtime.journal import encode
+
+    marker = "SYNTHETIC-PRIVATE-MARKER"
+    db = tmp_path / "local"
+    copy = tmp_path / "copy"
+    rows = asyncio.run(investigate(db, GOALS[0] + " " + marker, "C"))
+    run = rows[0]["event"]["run_id"]
+    assert snapshot(db, copy) == 1
+    assert marker.encode() not in db.read_bytes() + copy.read_bytes()
+    assert marker not in encode({"index": recent(copy), "replay": playback(copy, run)})
+    assert main(["--db", str(copy), "--json", "replay", run]) == 0
+    assert marker not in capsys.readouterr().out

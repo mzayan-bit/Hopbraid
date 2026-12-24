@@ -52,3 +52,7 @@ check-managed:
 .PHONY: check-frameworks
 check-frameworks:
 	OPENAI_AGENTS_DISABLE_TRACING=1 LANGSMITH_TRACING=false LANGCHAIN_TRACING_V2=false uv run --no-project --python 3.11 --with-editable . --with langgraph==1.3.3 --with openai-agents==0.29.0 python -I examples/framework_planning.py
+
+.PHONY: check-transfers
+check-transfers:
+	uv run --locked python -m checks.transfer_matrix

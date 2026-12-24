@@ -29,3 +29,18 @@ def test_denial_matrix():
     assert not calls
     Policy(Mode.HYBRID).send(routes, "model", Level.CONFIDENTIAL, b"authorized", approved=True)
     assert calls == [b"authorized"]
+
+
+def test_audit_canary_and_failed_delivery():
+    def fail(payload):
+        raise TimeoutError("private")
+
+    recorded = []
+    policy = Policy(Mode.HYBRID, recorded.append)
+    routes = {"fixture": Route(fail, frozenset(Level))}
+    with pytest.raises(TimeoutError):
+        policy.send(routes, "fixture", Level.PUBLIC, b"private")
+    with pytest.raises(PermissionError):
+        policy.send(routes, "private", Level.PUBLIC, b"private")
+    assert [r.decision for r in recorded] == ["authorized", "transport-error", "denied"]
+    assert "private" not in repr(recorded)
