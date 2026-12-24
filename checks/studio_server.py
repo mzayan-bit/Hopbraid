@@ -3,9 +3,11 @@
 import argparse
 import asyncio
 import json
+import sqlite3
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from hopbraid.demo.followup import review
 from hopbraid.demo.studio import Ineligible, clarify, investigate, recent, source_history
 from hopbraid.runtime.journal import playback
 from hopbraid.sdk import plan_json
@@ -57,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if (
             not self.allowed()
-            or self.path not in ("/api/studio", "/api/v1/plan")
+            or self.path not in ("/api/studio", "/api/v1/plan", "/api/followup")
             or self.headers.get("X-Hopbraid") != "studio"
         ):
             return self.send_error(403)
@@ -73,7 +75,11 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(payload)
             if not isinstance(data, dict):
                 return self.send_error(400)
-            if data == {"recent": True}:
+            if self.path == "/api/followup":
+                if set(data) != {"run", "action", "key"} or not isinstance(data["action"], str):
+                    return self.send_error(400)
+                rows = review(DB, data["run"], data["action"], data["key"])
+            elif data == {"recent": True}:
                 rows = recent(DB)
             elif "source_of" in data and isinstance(data["source_of"], str) and DB.is_file():
                 rows = source_history(DB, data["source_of"])
@@ -98,11 +104,14 @@ class Handler(BaseHTTPRequestHandler):
                         pause=data.get("pause", False),
                         parent=data.get("parent"),
                         fresh=data.get("fresh"),
+                        call_limit=data.get("call_limit", 12),
                     )
                 )
         except Ineligible as exc:
             return self.send_error(409, str(exc))
-        except (KeyError, ValueError, RecursionError, PermissionError):
+        except (BlockingIOError, sqlite3.IntegrityError):
+            return self.send_error(409, "Request already active. Reload its current state.")
+        except (LookupError, ValueError, RecursionError, PermissionError):
             return self.send_error(400)
         self.reply(json.dumps(rows).encode(), "application/json")
 
@@ -112,7 +121,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--container", action="store_true", help="bind inside a dedicated container"
     )
-    address = "0.0.0.0" if parser.parse_args().container else "127.0.0.1"
+    parser.add_argument("--journal", type=Path, default=DB)
+    options = parser.parse_args()
+    DB = options.journal
+    address = "0.0.0.0" if options.container else "127.0.0.1"
     DB.parent.mkdir(exist_ok=True)
     with HTTPServer((address, 19485), Handler) as server:
         print("http://127.0.0.1:19485", flush=True)

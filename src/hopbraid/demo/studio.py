@@ -7,6 +7,7 @@ from secrets import token_bytes
 from hopbraid.contracts.workflow import Plan, Step
 from hopbraid.retrieval.bm25 import BM25
 from hopbraid.runtime.branches import MissingEvidence, Outcome, Read
+from hopbraid.runtime.budget import Budget
 from hopbraid.runtime.egress import Level, Policy
 from hopbraid.runtime.journal import Journal, digest, encode, playback
 from hopbraid.runtime.planning import STRATEGIES, interpret
@@ -38,7 +39,10 @@ async def investigate(
     preferred=None,
     fresh=None,
     authority=demo_grants,
+    call_limit=12,
 ):
+    if type(call_limit) is not int or not 1 <= call_limit <= 12:
+        raise ValueError("invalid call limit")
     if (
         strategy not in STRATEGIES
         or policy not in ("immediate", "targeted")
@@ -71,6 +75,10 @@ async def investigate(
         ):
             raise Ineligible("Checkpoint reuse requires a run paused after source.")
         goal, variant, mode = config["goal"], config["case"][-1], config["mode"]
+        if parent is not None and "call_limit" in config:
+            call_limit = min(call_limit, Budget(db, "demo", origin).balance()[0])
+            if not call_limit:
+                raise Ineligible("Source budget exhausted. Run fresh.")
         if fresh is not None:
             strategy, policy = config["strategy"], config["policy"]
     if "demo.read" not in authority():
@@ -204,6 +212,7 @@ async def investigate(
         db,
         {
             "strategy": strategy,
+            "call_limit": call_limit,
             "policy": policy,
             "parent": parent,
             "fresh_from": fresh,
@@ -217,6 +226,8 @@ async def investigate(
             "plan": plan.plan_id,
         },
     )
+
+    budget = Budget(db, "demo", log.run).start(call_limit)
 
     def record(step, outcome):
         key = step.key
@@ -251,6 +262,7 @@ async def investigate(
         record,
         revision,
         checkpoint=checkpoint,
+        budget=budget,
         pause=pause,
     )
     if pause:
@@ -264,6 +276,7 @@ async def investigate(
     state = outcomes["report"].status
     data = {
         "status": state,
+        "remaining_calls": budget.balance()[0],
         "requirement": need.model_dump(mode="json") if unresolved else None,
         "findings": {key: o.result for key, o in outcomes.items() if o.status == "completed"},
     }
@@ -304,6 +317,8 @@ def clarify(db: Path, run: str, number: int, *, actor: str, readers: frozenset[s
         or last["data"]["findings"]["logs"]["revision"] != brief["revision"]
     ):
         raise ValueError("stale or incompatible answer")
+    if "call_limit" in config and not Budget(db, "demo", run).claim("demo"):
+        raise Ineligible("Read budget exhausted. Start a new run.")
     issue = service.read(number)
     if not issue or issue["project"] != brief["project"] or issue["revision"] != brief["revision"]:
         raise ValueError("contradictory result")

@@ -50,3 +50,8 @@
 .lineage span,.lineage small{white-space:normal;overflow-wrap:anywhere}
 .recentRuns{display:grid;max-height:16rem;overflow:auto;border-bottom:1px solid var(--line)}
 .recentRuns button{text-align:left;white-space:normal}
+.followup{margin:1rem 0;padding:.8rem;border:1px solid var(--line);border-radius:.5rem;overflow-wrap:anywhere}
+.followup pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
+.followup button{white-space:normal;max-width:100%}
+.followup summary{cursor:pointer;margin-top:1rem}
+.studioBar input[type=number]{width:5em}

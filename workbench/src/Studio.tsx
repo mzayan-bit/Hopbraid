@@ -1,3 +1,4 @@
+import { Followup } from "./Followup";
 import { ManagedEvidence } from "./ManagedEvidence";
 import { useLayoutEffect, useRef, useState } from "react";
 import firstError from "../../research/day05/first-error.json";
@@ -6,7 +7,7 @@ import "./studio.css";
 type Row = {
   event: {plan_id:string; step:string; recorded_at:string; sequence:number; run_id:string; kind:string; evidence:string[]};
   data: {
-    definition?:string; parent?:string; fresh_from?:string; source_digest?:string; strategy?:string; policy?:string; revision?:string; mode?:string;
+    call_limit?:number; remaining_calls?:number; definition?:string; parent?:string; fresh_from?:string; source_digest?:string; strategy?:string; policy?:string; revision?:string; mode?:string;
     reused?:string[]; diff?:{invalidated:string[]}; recommendation?:string; assisted?:boolean; requirement?:{question:string}; status?:string; reason?:string; goal?:string; case?:string;
     bindings?:Record<string,[string,string]>; arguments?:Record<string,unknown>;
     result?:Record<string,unknown>; missing?:string[];
@@ -69,6 +70,7 @@ export function Studio(){
   const [strategy,plan]=useState("hybrid");
   const [policy,resolve]=useState("targeted");
   const [goal,setGoal]=useState(prompt);
+  const [limit,setLimit]=useState(12);
   const [mode,setMode]=useState("pause");
   const [answer,setAnswer]=useState("");
   const [saved,setSaved]=useState(()=>localStorage.getItem("hopbraid.waiting"));
@@ -107,7 +109,7 @@ export function Studio(){
     try{
       const response=await fetch("/api/studio",{method:"POST",
         headers:{"Content-Type":"application/json","X-Hopbraid":"studio"},
-        body:JSON.stringify(respond?{run,answer:Number(answer)}:replay?{run}:{goal,variant,mode,strategy,policy,pause,parent:branch?run:undefined,fresh:fresh?run:undefined})});
+        body:JSON.stringify(respond?{run,answer:Number(answer)}:replay?{run}:{goal,variant,mode,strategy,policy,pause,call_limit:limit,parent:branch?run:undefined,fresh:fresh?run:undefined})});
       if(response.status===409){setError(response.statusText||"Checkpoint is not eligible. Run fresh.");return;}
       if(response.status===400){ setError(respond?"Check the project number or reload the latest journal.":"No matching investigation. Try deployment, rollback or incident."); return; }
       if(!response.ok) throw Error();
@@ -166,6 +168,7 @@ export function Studio(){
       <button className="run" disabled={busy}>Run control</button>
     </form>
     <div className="studioBar">
+      <label>Call limit<input type="number" value={limit} min="1" max="12" onChange={e=>setLimit(Number(e.target.value))}/></label>
       <label>Planning<select value={strategy} onChange={e=>plan(e.target.value)}>
         <option value="complete">Complete</option><option value="incremental">Incremental</option><option value="hybrid">Hybrid</option>
       </select></label>
@@ -197,6 +200,9 @@ export function Studio(){
     {rows!==original && last.event.step!=="checkpoint" && <small>Reuse requires a checkpoint paused after source. Run fresh repeats local reads with current permissions.</small>}
     {rows===original?<p className="warning">The global reference 46 was used as a project number. Call #3 returned archive-0 instead of demo-r7. Select a timeline entry to inspect its evidence.</p>:
     <h2>{rows[0].data.goal}</h2>}
+    {last.data.remaining_calls!==undefined && <p>At this event · {last.data.remaining_calls} of {rows[0].data.call_limit} calls remaining</p>}
+    {last.event.kind==="finished" && last.data.status==="completed" && rows[0].data.mode==="pause" && rows[0].data.call_limit!==undefined &&
+      <Followup key={"review-"+rows[0].event.run_id} run={rows[0].event.run_id}/>}
     {last.event.kind==="waiting" && last.data.requirement &&
       <section className="binding">
         <strong>{last.data.requirement.question}</strong>

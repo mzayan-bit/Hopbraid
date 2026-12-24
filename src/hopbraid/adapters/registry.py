@@ -36,7 +36,13 @@ class Registry:
         )
 
     async def call(
-        self, capability_id: str, revision: str, arguments: dict, *, grants: frozenset[str]
+        self,
+        capability_id: str,
+        revision: str,
+        arguments: dict,
+        *,
+        grants: frozenset[str],
+        budget=None,
     ) -> dict:
         tool = self._tools.get(capability_id)
         if tool is None or not grants.issuperset(tool.signature.capability.permissions):
@@ -45,6 +51,8 @@ class Registry:
         if sig.capability.revision != revision:
             raise ValueError("stale capability revision")
         sig.inputs.check(arguments)
+        if budget is not None and not budget.claim(self.workspace):
+            raise RuntimeError("call budget exhausted")
         result = await tool.invoke(dict(arguments))
         if sig.outputs is not None:
             sig.outputs.check(result)

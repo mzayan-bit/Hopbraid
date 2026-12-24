@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pydantic import BaseModel, ConfigDict
 
 from hopbraid.contracts.base import Digest, Name
+from hopbraid.runtime.budget import reserve
 from hopbraid.runtime.checkpoints import Checkpoints
 from hopbraid.runtime.journal import encode
 from hopbraid.runtime.revalidate import Current, operation_key
@@ -95,9 +96,13 @@ class Effects(Checkpoints):
                 (workspace, p.target),
             ).fetchone():
                 raise BlockingIOError("target has an unsettled operation")
+            balance = reserve(db, workspace, p.run_id)
+            if balance is None:
+                self._event(db, key, current.actor, "exhausted")
+                return None
             db.execute(
                 "INSERT INTO intents(operation_key,request_id,workspace,target,remaining_calls) VALUES(?,?,?,?,?)",
-                (token, key, workspace, p.target, p.remaining_calls - 1),
+                (token, key, workspace, p.target, min(balance[0], p.remaining_calls - 1)),
             )
             self._event(db, key, current.actor, "dispatching")
             return token

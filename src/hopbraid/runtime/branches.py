@@ -34,6 +34,7 @@ async def schedule(
     record: Callable[[Step, Outcome], None],
     *,
     retained: dict[str, Outcome] | None = None,
+    budget=None,
     concurrency: int = 4,
     timeout: float = 10,
 ):
@@ -59,6 +60,8 @@ async def schedule(
                 return Outcome("denied", reason="missing permission")
             if retained and step.key in retained:
                 return deepcopy(retained[step.key])
+            if budget is not None and not budget.claim(step.workspace):
+                return Outcome("blocked", reason="call budget exhausted")
             try:
                 async with asyncio.timeout(timeout):
                     data = await read.invoke(

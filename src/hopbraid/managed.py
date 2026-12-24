@@ -51,11 +51,17 @@ class ReadResult:
 
 
 async def investigate(
-    registry: Registry, identity: Callable[[], Identity], goal: str, target: FieldClaim, *, limit=6
+    registry: Registry,
+    identity: Callable[[], Identity],
+    goal: str,
+    target: FieldClaim,
+    *,
+    limit=6,
+    budget=None,
 ):
     """Compile from authorized reads only. This path accepts no externally supplied plans."""
     start = identity()
-    if registry.workspace != start.workspace or not 1 <= limit <= 12:
+    if registry.workspace != start.workspace or type(limit) is not int or not 1 <= limit <= 12:
         raise PermissionError("invalid read context")
     caps = registry.discover(start.grants)
     request = PlanRequest(
@@ -87,7 +93,7 @@ async def investigate(
         args = {f.path: resolve(fact(f)) for f in cap.inputs}
         sources = {f.path: [s for s, _ in values[fact(f)]] for f in cap.inputs}
         response = await registry.call(
-            cap.capability_id, step.capability_revision, args, grants=current.grants
+            cap.capability_id, step.capability_revision, args, grants=current.grants, budget=budget
         )
         for field in cap.outputs or ():
             key = fact(field)

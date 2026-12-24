@@ -8,6 +8,7 @@ from pathlib import Path
 from pydantic import AwareDatetime, NonNegativeInt, PositiveInt
 
 from hopbraid.contracts.base import Digest, Name, Record, Text
+from hopbraid.runtime.budget import ensure_table, initialize
 
 
 class Pending(Record):
@@ -51,8 +52,17 @@ class Checkpoints:
                 decided_at TEXT NOT NULL
             )""")
 
+            # Pre-ledger pending histories cannot prove a remaining allowance.
+            ensure_table(db)
+            db.execute("""INSERT OR IGNORE INTO run_budget
+                       SELECT DISTINCT workspace,run_id,0,0 FROM pending""")
+
     def suspend(self, state: Pending) -> str:
         with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            initialize(
+                db, state.workspace, state.run_id, state.remaining_calls, state.remaining_tokens
+            )
             db.execute(
                 """INSERT INTO pending VALUES (?,?,?,?,?)
                 ON CONFLICT(request_id) DO NOTHING""",

@@ -28,7 +28,16 @@ def reusable(old, new, results, pure):
 
 
 async def interpret(
-    plan: Plan, strategy, reads, authorize, record, revision, *, checkpoint=None, pause=False
+    plan: Plan,
+    strategy,
+    reads,
+    authorize,
+    record,
+    revision,
+    *,
+    checkpoint=None,
+    pause=False,
+    budget=None,
 ):
     if strategy not in STRATEGIES:
         raise ValueError("invalid strategy")
@@ -89,6 +98,6 @@ async def interpret(
                 record(step, outcome)
                 seen.add(step.key)
 
-        results = await schedule(current, reads, authorize, observe, retained=cached)
+        results = await schedule(current, reads, authorize, observe, retained=cached, budget=budget)
         previous = current
     return current, results

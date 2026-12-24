@@ -1,9 +1,13 @@
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chromium } from "playwright-core";
 
-const server = spawn("../.venv/bin/python", ["-I","../checks/studio_server.py"], {
+const dir=await mkdtemp(join(tmpdir(),"hopbraid-studio-"));
+const server = spawn("../.venv/bin/python", ["-I","../checks/studio_server.py","--journal",join(dir,"browser.sqlite")], {
   stdio:["ignore","pipe","inherit"]
 });
 const url="http://127.0.0.1:19485";
@@ -92,6 +96,20 @@ try {
       await page.getByText(/Historical replay/).waitFor();
       await fit();
       await fit();
+      if(width===390 && colorScheme==="light"){
+        await button("Prepare or inspect local follow-up").click();
+        await button("Approve").click();
+        await button("Execute local follow-up").waitFor();
+        await page.reload();
+        await button("Recent runs").click();
+        await page.locator(".recentRuns button").first().click();
+        await button("Prepare or inspect local follow-up").click();
+        await button("Execute local follow-up").click();
+        await page.getByText("Local follow-up · confirmed").waitFor();
+        await page.getByText("Decision and receipt history").click();
+        assert.match(await page.locator(".followup details pre").innerText(),/local-1/);
+        await fit();
+      }
       await page.close();
       console.log(width,colorScheme,"Studio passed");
     }
@@ -99,5 +117,6 @@ try {
   assert.deepEqual(errors,[]);
 } finally {
   server.kill();
+  await rm(dir,{recursive:true,force:true});
   await browser?.close();
 }
