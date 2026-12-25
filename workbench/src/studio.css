@@ -7,7 +7,7 @@
 .studioBar .label { margin-right:auto; }
 .studio .warning { border-left:3px solid var(--failure); padding:12px; color:var(--failure); }
 .studio h2 { font-size:20px; letter-spacing:-.03em; }
-.board { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); gap:24px; align-items:start; }
+.board { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,var(--proof-size,36%)); gap:24px; align-items:start; }
 .proof { position:sticky; top:12px; border:1px solid var(--line); border-radius:12px; padding:16px; max-height:85vh; overflow:auto; overflow-wrap:anywhere; }
 .proof h2 { margin:0 0 12px; }
 .binding { border-left:3px solid var(--active); background:var(--wash); padding:12px; }

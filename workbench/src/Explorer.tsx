@@ -22,7 +22,7 @@ function Inspect({ tool }: { tool: Tool }) {
   </section>;
 }
 
-export function Explorer(){
+export function Explorer({compare}:{compare:boolean}){
   const [task,setTask]=useState(0);
   const [method,setMethod]=useState<Method>("Fusion");
   const [cut,setCut]=useState<"5"|"10">("5");
@@ -41,7 +41,7 @@ export function Explorer(){
   const active=visible.includes(selection)?selection:visible[0];
   return <div className="explore">
     <div className="label">Recorded synthetic benchmark · {Object.keys(tools).length} tools</div>
-    <h1>Capability explorer</h1>
+    <h1>{compare?"Retrieval Laboratory":"Capability explorer"}</h1>
     <div className="controls">
       <label>Investigation<select value={task} onChange={e=>{setTask(Number(e.target.value));select("");}}>
         {run.cases.map((c,i)=><option key={i} value={i}>{c.query}</option>)}
@@ -53,6 +53,15 @@ export function Explorer(){
         <option>5</option><option>10</option>
       </select></label>
     </div>
+    {compare&&<section className="measures" aria-label="Ranker comparison">
+      {(Object.keys(current.methods) as Method[]).map(name=>{
+        const result=current.methods[name].metrics[cut];
+        return <button key={name} aria-pressed={name===method} onClick={()=>{setMethod(name);select("");setFilter("");}}>
+          {name}<strong>{Math.round(result.coverage*100)}% coverage</strong>
+          Recall {Math.round(result.recall*100)}% · nDCG {result.ndcg.toFixed(3)}
+        </button>;
+      })}
+    </section>}
     <div className="ribbon" aria-live="polite">
       <strong>Path coverage {score.coverage*100}%</strong>
       <span>Recall {Math.round(score.recall*100)}%</span>

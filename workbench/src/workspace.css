@@ -1,0 +1,25 @@
+header{flex-wrap:wrap;gap:5px;max-width:1260px}
+header button{font-size:14px;padding:9px 10px}
+.keys{margin-left:auto;border:1px solid var(--line);font:12px ui-monospace,monospace}
+dialog{background:var(--paper);color:var(--ink);width:min(92vw,460px);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 22px 95px #04151940}
+dialog::backdrop{background:#05191e78}
+dialog button{display:block;width:100%;padding:8px 12px}
+dialog input{margin-bottom:14px}
+.runIndex button{display:grid;width:100%;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);border-radius:0}
+.runIndex button:hover,.trace .results button:hover{background:var(--wash);text-decoration:none}
+.runIndex time,.trace time{font-size:13px;color:var(--muted)}
+.journal .studioBar{margin-bottom:1.5rem}
+.journal .studioBar strong{margin-right:auto}
+.trace{margin-top:1.2rem}
+.trace section{border-left:2px solid var(--active);padding:0 20px}
+.trace pre{background:var(--wash);padding:1rem;border-radius:8px}
+.trace h2{margin:.3rem 0}
+.config form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:720px;padding:24px 0;border-block:1px solid var(--line)}
+.config button[type=submit]{background:var(--active);color:var(--paper);font-weight:600}
+@media(max-width:760px){.runIndex button{grid-template-columns:1fr 1fr;font-size:13px}.config form{grid-template-columns:1fr}.trace section{padding-right:0}.runIndex button>*{overflow-wrap:anywhere}header button{padding:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.diagnostic{margin-top:2rem;padding:1rem 0;border-top:1px solid var(--line)}
+.diagnostic h2{margin:0}
+.resizeProof{display:flex;align-items:center;justify-content:flex-end;gap:1rem;padding:10px 0}
+.resizeProof input{width:150px;accent-color:var(--active);padding:0}
+@media(max-width:900px){.resizeProof{display:none}}

@@ -58,17 +58,8 @@ async def investigate(
     if origin is not None:
         if not isinstance(origin, str) or not origin or not db.is_file():
             raise Ineligible("Source run is unavailable.")
-        history = playback(db, origin)
+        history = studio_history(db, origin)
         config = history[0]["data"]
-        if (
-            config.get("synthetic") is not True
-            or "strategy" not in config
-            or any(
-                row["event"]["workspace"] != "demo" or row["event"]["actor"] != "local"
-                for row in history
-            )
-        ):
-            raise Ineligible("Only local Studio read histories are eligible.")
         if parent is not None and (
             history[-1]["event"]["step"] != "checkpoint"
             or history[-1]["event"]["kind"] != "waiting"
@@ -200,10 +191,21 @@ async def investigate(
         prior = Plan.model_validate_json(encode(history[-1]["data"]["snapshot"]))
         if prior.definition_id != plan.definition_id or prior.catalog_digest != plan.catalog_digest:
             raise Ineligible("Source catalog or definition changed. Run fresh.")
+        if prior.plan_id != history[-1]["event"]["plan_id"]:
+            raise Ineligible("Checkpoint plan identity changed. Run fresh.")
+        source = {k: brief[k] for k in ("project", "reference", "revision", "namespace")} | {
+            "resolver": visible
+        }
+        expected = {
+            "source": ({}, source),
+            "logs": ({"revision": brief["revision"]}, {"revision": brief["revision"]}),
+        }
         cached = {}
         for row in history:
             key = row["event"]["step"]
             if key in ("source", "logs") and row["data"]["status"] == "completed":
+                if (row["data"]["arguments"], row["data"]["result"]) != expected[key]:
+                    raise Ineligible("Checkpoint evidence changed. Run fresh.")
                 cached[key] = Outcome("completed", row["data"]["result"])
                 arguments[key] = row["data"]["arguments"]
         checkpoint = (prior, cached)
@@ -359,14 +361,29 @@ def clarify(db: Path, run: str, number: int, *, actor: str, readers: frozenset[s
     return playback(db, run)
 
 
+def studio_history(db: Path, run: str):
+    """The fixed demo service may only expose its own synthetic local records."""
+    rows = playback(db, run)
+    config = rows[0]["data"]
+    if (
+        config.get("synthetic") is not True
+        or "strategy" not in config
+        or any(
+            row["event"]["workspace"] != "demo" or row["event"]["actor"] != "local" for row in rows
+        )
+    ):
+        raise PermissionError("not a local Studio history")
+    return rows
+
+
 def source_history(db: Path, child: str):
     """Retrieve exactly the prefix observed when a branch or fresh execution was created."""
-    config = playback(db, child)[0]["data"]
+    config = studio_history(db, child)[0]["data"]
     run = config.get("parent") or config.get("fresh_from")
     count = config.get("source_length")
     if not run or type(count) is not int or count < 1:
         raise Ineligible("No verified source prefix was recorded.")
-    prefix = playback(db, run)[:count]
+    prefix = studio_history(db, run)[:count]
     if len(prefix) != count or digest(encode({"history": prefix})) != config.get("source_digest"):
         raise Ineligible("Source history does not match its recorded digest.")
     return prefix
@@ -385,22 +402,20 @@ def recent(db: Path):
         ).fetchall()
     items = []
     for (run,) in runs:
-        rows = playback(db, run)
-        config = rows[0]["data"]
-        if (
-            config.get("synthetic") is not True
-            or "strategy" not in config
-            or any(
-                r["event"]["workspace"] != "demo" or r["event"]["actor"] != "local" for r in rows
-            )
-        ):
+        try:
+            rows = studio_history(db, run)
+        except PermissionError:
             continue
+        config = rows[0]["data"]
         items.append(
             {
                 "run": run,
                 "case": config["case"],
                 "strategy": config["strategy"],
                 "state": rows[-1]["event"]["kind"],
+                "events": len(rows),
+                "outcome": rows[-1]["data"].get("status"),
+                "parent": config.get("parent") or config.get("fresh_from"),
                 "started": rows[0]["event"]["recorded_at"],
             }
         )

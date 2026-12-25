@@ -1,3 +1,4 @@
+import { Configuration, Journal, Palette, screens, loadSettings, type Navigate, type Screen, type Selection } from "./Workspace";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import catalog from "./catalog.generated.json";
@@ -25,7 +26,13 @@ function describe(field: Field): string {
 }
 
 function Catalog() {
-  const [view,toggle]=useState("studio");
+  const [view,toggle]=useState<Screen>("Studio");
+  const [target,point]=useState<Selection>();
+  const [settings,configure]=useState(loadSettings);
+  const go:Navigate=(next,selection)=>{
+    point(selection);toggle(next);
+    window.scrollTo(0,0);
+  };
   const [active, select] = useState<Name>("Capability");
   const schema = catalog[active];
   const fields = Object.entries<Field>(schema.properties);
@@ -37,12 +44,15 @@ function Catalog() {
           <path d="M1 26H8C20 26 22 6 34 6H41" stroke="var(--pending)" />
           <circle cx="21" cy="16" r="4" fill="var(--paper)" stroke="var(--active)" />
         </svg>
-        <strong>Hopbraid</strong><span> / </span> <button aria-pressed={view==="studio"} onClick={()=>toggle("studio")}>Studio</button>
-        <button aria-pressed={view==="explorer"} onClick={()=>toggle("explorer")}>Capabilities</button>
-        <button aria-pressed={view==="research"} onClick={()=>toggle("research")}>Research</button>
-        <button aria-pressed={view==="contracts"} onClick={()=>toggle("contracts")}>Contracts</button>
+        <strong>Hopbraid</strong><span> / </span>
+        <Palette go={go}/>
+        {screens.map(x=><button key={x} aria-pressed={view===x} onClick={()=>go(x)}>{x}</button>)}
       </header>
-      {view==="research" ? <Laboratory/> : view==="studio" ? <Studio/> : view==="explorer" ? <Explorer/> : <main>
+      {view==="Research"?<Laboratory go={go}/>:
+       view==="Studio"?<Studio settings={settings} target={target} go={go}/>:
+       view==="Capabilities"||view==="Retrieval"?<Explorer compare={view==="Retrieval"}/>:
+       view==="Overview"||view==="Inspector"?<Journal key={view} inspect={view==="Inspector"} go={go} target={target}/>:
+       view==="Configuration"?<Configuration settings={settings} save={s=>{configure(s);go("Studio");}}/>:<main>
         <nav aria-label="Record types">
           <div className="label">Python contracts</div>
           {(Object.keys(catalog) as Name[]).map(name =>

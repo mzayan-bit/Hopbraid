@@ -38,6 +38,12 @@ try {
       const detail=JSON.parse(await page.locator(".trial pre").textContent());
       assert.deepEqual(detail,pilot.trials[detail.id-1]);
       await page.locator(".trial summary").click();
+      await page.getByRole("button",{name:/Inspect paired attempt/}).click();
+      const mate=JSON.parse(await page.locator(".trial pre").textContent());
+      assert.equal(mate.cluster,detail.cluster);
+      assert.equal(mate.repeat,detail.repeat);
+      assert.equal(mate.variant,detail.variant);
+      assert.notEqual(mate.arm,detail.arm);
       await fit();
       await page.getByLabel("Study subset").selectOption("all");
       await page.getByRole("button",{name:/Solvable completion/}).click();
@@ -61,6 +67,10 @@ try {
       await page.getByLabel("Investigation").selectOption("7");
       await page.getByLabel("Retrieval").selectOption("Dense");
       assert.equal(await page.locator(".results button").count(), 48);
+      await fit();
+      await page.getByRole("button",{name:"Retrieval",exact:true}).click();
+      await page.getByLabel("Ranker comparison").getByRole("button",{name:/Producers/}).click();
+      assert.equal(await page.getByRole("combobox",{name:"Retrieval",exact:true}).inputValue(),"Producers");
       await fit();
       await page.getByRole("button",{name:"Contracts",exact:true}).click();
       await page.getByRole("button",{name:"Contracts",exact:true}).focus();

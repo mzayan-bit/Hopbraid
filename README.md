@@ -174,3 +174,19 @@ Read attempts, clarification reads and a claimed write spend from one run balanc
 To rehearse on an **empty, isolated** Compose installation, use the native environment to run `.venv/bin/python -m checks.review_recovery approve artifacts/review.json`, recreate the service with `docker compose up --no-build --force-recreate --wait`, then run `.venv/bin/python -m checks.review_recovery verify artifacts/review.json`. Keep the same Compose project throughout. This exercise creates one local test record. Use a fresh receipt path and keep it private.
 
 The independent integration in `tests/test_distribution_route.py` resolves the installed Python import namespace `_pytest` to distribution `pytest` through local package metadata, checks its version against the imported library and verifies denial on budget exhaustion. This is a deterministic contract check with hand-declared semantic fields. It supplies no evidence of generalization to unseen providers.
+
+### Navigating evidence
+
+Start `make studio` and open the printed loopback address. Use **Ctrl K** or **⌘ K** to find a workspace, Enter to open the first match and Escape to dismiss the palette.
+
+- **Overview** reads up to 30 recent local Studio runs. Filter waiting runs or open a row in **Inspector**. Select an event, inspect the payload and identity, then choose **Locate in Studio**. **Inspect selected event** returns to the same sequence. **Follow every 4 s** polls read-only journal endpoints while that workspace is open. Refresh retries a failed read. No automatic retry invokes an operation.
+- **Configuration** saves planning, ambiguity handling, pause behavior and call limits in this browser. Applying defaults opens Studio. These preferences cannot grant permissions or connect a provider.
+- **Capabilities** and **Retrieval** use the recorded synthetic catalog. Select an investigation, cutoff and ranker to inspect its ordering, missing inputs and source contracts. Switching between these two views keeps the current selection.
+- **Research** links each paired estimate to its contributing attempts. Select a record and inspect its paired attempt, calls, timing, usage and redacted evidence. Private prompts and hidden labels stay outside the workbench. Frozen research attempts cannot be edited or executed as Studio workflows.
+- For a separate development example, use **Open recorded failure in Studio**. With the default hidden resolver and pause handling, select **Pause after source**, change planning to incremental and **Branch from checkpoint**. Open **Compare source and current run** for lineage, then **Compare read with development failure** to compare the recorded issue 46 against the control lookup of issue 5. This starts a deterministic control. It does not claim a new model result. On wider screens use the evidence width slider to resize the inspector.
+
+### Local recovery and privacy checks
+
+Run `.venv/bin/python -m checks.studio_scope` to exercise positive playback, mismatched-workspace rejection, index filtering and an access-log marker through a temporary loopback server. The demo service omits raw HTTP access logs. This test covers the fixed local identity only.
+
+To rehearse moving an approved synthetic operation between independent Docker volumes, free port 19485, install the native environment and run `sh checks/restore_volume.sh`. The script creates isolated Compose projects, stops the source before restoring, verifies a single local effect, and stops both services. It leaves both named volumes and a private temporary receipt directory for inspection. This is a disposable fixture rehearsal. Never operate two copies of a production approval ledger. A restored snapshot cannot establish whether newer external effects occurred.

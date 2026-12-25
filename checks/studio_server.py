@@ -8,8 +8,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from hopbraid.demo.followup import review
-from hopbraid.demo.studio import Ineligible, clarify, investigate, recent, source_history
-from hopbraid.runtime.journal import playback
+from hopbraid.demo.studio import (
+    Ineligible,
+    clarify,
+    investigate,
+    recent,
+    source_history,
+    studio_history,
+)
 from hopbraid.sdk import plan_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +25,10 @@ DB = ROOT / "artifacts/studio.sqlite"
 
 class Handler(BaseHTTPRequestHandler):
     timeout = 5
+
+    def log_message(self, format, *args):
+        # BaseHTTPRequestHandler otherwise logs raw paths, queries and malformed input.
+        pass
 
     def allowed(self):
         host = f"127.0.0.1:{self.server.server_port}"
@@ -79,20 +89,37 @@ class Handler(BaseHTTPRequestHandler):
                 if set(data) != {"run", "action", "key"} or not isinstance(data["action"], str):
                     return self.send_error(400)
                 rows = review(DB, data["run"], data["action"], data["key"])
-            elif data == {"recent": True}:
+            elif set(data) == {"recent"} and data["recent"] is True:
                 rows = recent(DB)
-            elif "source_of" in data and isinstance(data["source_of"], str) and DB.is_file():
+            elif set(data) == {"source_of"} and isinstance(data["source_of"], str) and DB.is_file():
                 rows = source_history(DB, data["source_of"])
             elif "run" in data:
-                if not isinstance(data["run"], str) or not DB.is_file():
+                if (
+                    set(data) - {"run", "answer"}
+                    or not isinstance(data["run"], str)
+                    or not DB.is_file()
+                ):
                     return self.send_error(400)
                 if "answer" in data:
+                    studio_history(DB, data["run"])
                     rows = clarify(
                         DB, data["run"], data["answer"], actor="local", readers=frozenset({"local"})
                     )
                 else:
-                    rows = playback(DB, data["run"])
+                    rows = studio_history(DB, data["run"])
             else:
+                if set(data) - {
+                    "goal",
+                    "variant",
+                    "mode",
+                    "strategy",
+                    "policy",
+                    "pause",
+                    "parent",
+                    "fresh",
+                    "call_limit",
+                }:
+                    return self.send_error(400)
                 rows = asyncio.run(
                     investigate(
                         DB,

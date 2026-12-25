@@ -31,6 +31,23 @@ try {
       await page.goto(url);
       const button=name=>page.getByRole("button",{name,exact:true});
       const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await button("Command palette").waitFor();
+      await page.keyboard.press("Control+k");
+      await page.getByRole("searchbox").fill("config");
+      await page.keyboard.press("Enter");
+      await page.getByLabel("Calls per run").fill("11");
+      await fit();
+      await button("Save and open Studio").click();
+      await page.reload();
+      assert.equal(await page.getByLabel("Call limit").inputValue(),"11");
+      if(width===390 && colorScheme==="light"){
+        await button("Overview").click();
+        await page.getByText(/No matching runs/).waitFor();
+        await button("Studio").click();
+      }
+      await button("Research").click();
+      await button("Open recorded failure in Studio").click();
+      assert.match(await page.locator(".proof").innerText(),/archive-0/);
       const compare=page.locator(".managed > summary");
       await compare.click();
       await page.getByText("step-3 · get_issue").click();
@@ -54,6 +71,26 @@ try {
       assert.equal(await page.locator('[data-step="summary"]').getAttribute("data-state"),"blocked");
       const digest=async()=>JSON.parse(await page.locator(".proof details pre").textContent()).run_id;
       const run=await digest();
+      await button("Inspect selected event").click();
+      await page.getByRole("heading",{name:"remote · observed"}).waitFor();
+      assert.match(await page.getByLabel("Event detail").innerText(),/policy denied/);
+      await fit();
+      await button("Locate in Studio").click();
+      await page.getByText(/Historical replay/).waitFor();
+      assert.match(await page.locator(".proof").innerText(),/policy denied/);
+      assert.equal(await digest(),run);
+      await button("Overview").click();
+      await page.locator(".runIndex button").first().waitFor();
+      await fit();
+      await page.route("**/api/studio",route=>route.abort(),{times:1});
+      await button("Refresh journal").click();
+      await page.getByText("Disconnected",{exact:true}).waitFor();
+      await button("Follow every 4 s").click();
+      await page.getByText("Connected",{exact:true}).waitFor();
+      await page.locator(".runIndex button").first().click();
+      await button("Locate in Studio").click();
+      await page.getByText(/Historical replay/).waitFor();
+      assert.equal(await digest(),run);
       await button("Replay journal").click();
       await page.getByText(/Historical replay/).waitFor();
       assert.equal(await digest(),run);
@@ -82,6 +119,17 @@ try {
       await page.getByLabel("Planning").selectOption("incremental");
       await button("Branch from checkpoint").click();
       await button("resolve.number → number").waitFor();
+      const comparison=page.locator("details").filter({hasText:"Compare read with development failure"});
+      await comparison.locator("summary").click();
+      const [bad,good]=(await comparison.locator("pre").allTextContents()).map(v=>JSON.parse(v));
+      assert.deepEqual([bad.arguments.number,bad.record.revision,good.arguments.number,good.record.revision],[46,"archive-0",5,"demo-r7"]);
+      assert.notDeepEqual(bad.evidence,good.evidence);
+      if(width===1440){
+        const slider=page.getByRole("slider");
+        await slider.press("End");
+        assert.equal(await slider.inputValue(),"54");
+      }
+      await fit();
       await page.getByText("Plan changes").click();
       assert.match(await page.locator(".studio details").filter({hasText:"Plan changes"}).innerText(),/Reused logs, source/);
       await page.getByText("Compare source and current run").click();

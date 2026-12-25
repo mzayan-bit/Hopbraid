@@ -1,10 +1,11 @@
+import type { Settings, Navigate, Selection } from "./Workspace";
 import { Followup } from "./Followup";
 import { ManagedEvidence } from "./ManagedEvidence";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import firstError from "../../research/day05/first-error.json";
 import "./studio.css";
 
-type Row = {
+export type Row = {
   event: {plan_id:string; step:string; recorded_at:string; sequence:number; run_id:string; kind:string; evidence:string[]};
   data: {
     call_limit?:number; remaining_calls?:number; definition?:string; parent?:string; fresh_from?:string; source_digest?:string; strategy?:string; policy?:string; revision?:string; mode?:string;
@@ -64,14 +65,15 @@ function CompareRuns({before,after}:{before:Row[];after:Row[]}){
   </details>;
 }
 
-export function Studio(){
+export function Studio({settings,target,go}:{settings:Settings;target?:Selection;go:Navigate}){
   const graph=useRef<HTMLElement>(null);
+  const [width,resize]=useState(36);
   const [paths,draw]=useState<string[]>([]);
-  const [strategy,plan]=useState("hybrid");
-  const [policy,resolve]=useState("targeted");
+  const [strategy,plan]=useState(settings.strategy);
+  const [policy,resolve]=useState(settings.policy);
   const [goal,setGoal]=useState(prompt);
-  const [limit,setLimit]=useState(12);
-  const [mode,setMode]=useState("pause");
+  const [limit,setLimit]=useState(settings.limit);
+  const [mode,setMode]=useState(settings.mode);
   const [answer,setAnswer]=useState("");
   const [saved,setSaved]=useState(()=>localStorage.getItem("hopbraid.waiting"));
   const [variant,setVariant]=useState("C");
@@ -122,11 +124,17 @@ export function Studio(){
         if(history.ok) comparison=await history.json();
       }
       display(items,replay); setSource(comparison);
+      if(replay&&target?.run===run&&target?.sequence){
+        const found=items.find((r:Row)=>r.event.sequence===target.sequence);
+        if(found)focus(found);
+      }
       if(prior&&!comparison)setError("Source prefix unavailable or unverified. Comparison withheld.");
     }catch{setError("Studio service unavailable. Start make studio and open the local workbench.");}
     finally{ setBusy(false); }
   }
+  useEffect(()=>{if(target)void execute(true,false,target.run);},[target]);
   const last=rows[rows.length-1];
+  const control=rows[0].data.case==="1C"?rows.find(r=>title(r)==="read"&&status(r)==="completed"):undefined;
   const nodes=rows.filter(r=>r.data.bindings);
   const links=(to:Row):Link[]=>Object.entries(to.data.bindings??{}).map(([input,[parent,field]])=>
     ({to,input,source:nodes.find(n=>title(n)===parent)!,field}));
@@ -186,6 +194,7 @@ export function Studio(){
       <button disabled={busy} onClick={()=>history?list(undefined):recent()}>{history?"Close history":"Recent runs"}</button>
       <button disabled={busy} onClick={()=>display(original,true)}>Inspect first error</button>
       {rows!==original && <>
+        <button disabled={busy} onClick={()=>go("Inspector",{run:rows[0].event.run_id,sequence:selected.event.sequence})}>Inspect selected event</button>
         <button disabled={busy} onClick={()=>execute(true)}>Replay journal</button>
         <button disabled={busy} onClick={()=>execute(false,false,undefined,false,false,true)}>Run fresh</button>
       </>}
@@ -216,7 +225,18 @@ export function Studio(){
     {rows.some(r=>r.data.diff) && <details><summary>Plan changes</summary>
       {rows.filter(r=>r.data.diff).map((r,i)=><button key={i} onClick={()=>focus(r)}>Stage {i+1} · Reused {r.data.reused?.join(", ")||"none"} · Recheck {r.data.diff?.invalidated.join(", ")||"none"}</button>)}
     </details>}
-    <div className="board">
+    {control && <details className="lineage">
+      <summary>Compare read with development failure</summary>
+      <p>Separate synthetic runs for the same deployment goal. The original model output and its evidence remain unchanged.</p>
+      <div className="runPair">{[original[2],control].map((r,i)=><section key={i}>
+        <strong>{i?"Deterministic control":"Recorded model failure"} · #{r.event.sequence}</strong>
+        <pre>{pretty({arguments:r.data.arguments,record:i?r.data.result?.issue:r.data.result,evidence:r.event.evidence})}</pre>
+      </section>)}</div>
+    </details>}
+    <label className="resizeProof">Evidence width · {width}%
+      <input type="range" min="27" max="54" value={width} onChange={e=>resize(Number(e.target.value))}/>
+    </label>
+    <div className="board" style={{"--proof-size":width+"%"} as React.CSSProperties}>
       <div>
         {nodes.length>0 && <section ref={graph} aria-label="Execution graph" className="dag">
           <svg aria-hidden="true" className="wires">{paths.map((path,i)=><path key={i} d={path}/>)}</svg>

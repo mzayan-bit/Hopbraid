@@ -93,3 +93,60 @@ def test_source_prefix_survives_later_answer(tmp_path):
     clarify(db, run, 5, actor="local", readers=frozenset({"local"}))
     assert source_history(db, child) == paused
     assert [(r["run"], r["state"]) for r in recent(db)] == [(child, "waiting"), (run, "finished")]
+
+
+def test_studio_history_scope_and_zero_dispatch(tmp_path, monkeypatch):
+    import sqlite3
+    from contextlib import closing
+
+    from hopbraid.demo import gateway, studio
+    from hopbraid.runtime.journal import digest, encode
+
+    db = tmp_path / "runs.db"
+    rows = asyncio.run(investigate(db, GOALS[0], "C", pause=True))
+    run = rows[0]["event"]["run_id"]
+    before = digest(encode({"history": rows}))
+    child = asyncio.run(investigate(db, "", "", parent=run, strategy="incremental"))
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("dispatch during historical inspection")
+
+    for name in ("fixture", "interpret", "gather", "locate"):
+        monkeypatch.setattr(studio, name, forbidden)
+    monkeypatch.setattr(gateway, "request", forbidden)
+    assert digest(encode({"history": studio.studio_history(db, run)})) == before
+    assert studio.source_history(db, child[0]["event"]["run_id"]) == rows
+    assert len(studio.recent(db)) == 2
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute(
+            "UPDATE demo_events SET event=json_set(event,'$.workspace','foreign') WHERE run=?",
+            (run,),
+        )
+    with pytest.raises(PermissionError):
+        studio.studio_history(db, run)
+    with pytest.raises(PermissionError):
+        studio.source_history(db, child[0]["event"]["run_id"])
+    assert all(entry["run"] != run for entry in studio.recent(db))
+
+
+def test_stale_checkpoint_refuses_reuse_even_with_matching_payload_digest(tmp_path):
+    import sqlite3
+    from contextlib import closing
+
+    from hopbraid.demo.studio import Ineligible
+    from hopbraid.runtime.journal import digest, encode
+
+    db = tmp_path / "stale.db"
+    rows = asyncio.run(investigate(db, GOALS[0], "C", pause=True))
+    old = next(row for row in rows if row["event"]["step"] == "source")
+    old["data"]["result"]["reference"] = 999
+    raw = encode(old["data"])
+    old["event"]["evidence"] = [digest(raw)]
+    run = old["event"]["run_id"]
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute(
+            "UPDATE demo_events SET payload=?,event=? WHERE run=? AND seq=?",
+            (raw, encode(old["event"]), run, old["event"]["sequence"]),
+        )
+    with pytest.raises(Ineligible, match="evidence changed"):
+        asyncio.run(investigate(db, "", "", parent=run))

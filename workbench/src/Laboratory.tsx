@@ -1,3 +1,5 @@
+import type { Navigate } from "./Workspace";
+import opening from "../../research/day05/first-error.json";
 import { useState } from "react";
 import pilot from "../../research/transfer/pilot.json";
 import "./laboratory.css";
@@ -15,7 +17,7 @@ const position=(v:number)=>((1+v)*50)+"%";
 const problem=(r:Row)=> r.wrong_access || (r.variant==="D"?!r.clarified:!r.verified);
 const state=(r:Row)=>r.error??(r.wrong_access?"Wrong read":r.verified?"Verified":r.clarified?"Clarified":r.terminal==="clarify"?"Unresolved":r.terminal);
 
-export function Laboratory(){
+export function Laboratory({go}:{go:Navigate}){
   const [group,setGroup]=useState<Group>("all");
   const [metric,setMetric]=useState<Metric>("hidden");
   const [failures,filter]=useState(false);
@@ -66,10 +68,16 @@ export function Laboratory(){
         <p>{row.seconds??"Unknown"} s · {row.inputs??"Unknown"} input / {row.outputs??"Unknown"} output tokens</p>
         <strong>Recorded calls</strong>
         {row.actions.length?<ol>{row.actions.map((a,i)=><li key={i}><code>{a}</code></li>)}</ol>:<p>No calls recorded</p>}
-        {mate&&<p>Paired attempt #{mate.id} · {mate.arm} · {state(mate)}</p>}
+        {mate&&<button onClick={()=>{filter(false);inspect(mate.id);}}>Inspect paired attempt #{mate.id} · {mate.arm} · {state(mate)}</button>}
         <details><summary>Redacted trial and evidence digest</summary><pre>{JSON.stringify(row,null,2)}</pre></details>
       </section>}
     </div>
+    <section className="diagnostic">
+      <div className="label">Separate development fixture · issue lookup 1C</div>
+      <h2>Same title, wrong revision</h2>
+      <p>Read #{opening[2].event.sequence} returned {opening[2].data.result!.revision} instead of {opening[0].data.source!.revision}. Inspect the original event, then pause a new deterministic control after source to try an edited branch. This example is outside the transfer pilot.</p>
+      <button onClick={()=>go("Studio")}>Open recorded failure in Studio</button>
+    </section>
     <details><summary>Full study usage and protocol checksum</summary><pre>{JSON.stringify(pilot.usage,null,2)}{"\n"}{pilot.lock}</pre></details>
   </div>;
 }
