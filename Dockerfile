@@ -9,6 +9,8 @@ COPY research/ research/
 RUN .venv/bin/python -m research.explorer > retrieval.generated.json && \
     .venv/bin/python -I -m hopbraid.contracts.export > catalog.generated.json
 
+RUN .venv/bin/python -m research.transfer.export pilot.zip
+
 FROM node:24-slim AS ui
 WORKDIR /app/workbench
 COPY workbench/package*.json ./
@@ -23,6 +25,7 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 COPY --from=core /app/.venv .venv/
 COPY --from=ui /app/workbench/dist workbench/dist/
+COPY --from=core /app/pilot.zip workbench/dist/hopbraid-pilot.zip
 COPY checks/studio_server.py checks/
 RUN mkdir artifacts && chown 10001:10001 artifacts
 USER 10001:10001

@@ -31,6 +31,12 @@ try {
       await page.getByRole("button",{name:"Research", exact:true}).click();
       await page.getByRole("heading",{name:"Research Laboratory"}).waitFor();
       assert.equal(await page.locator(".results button").count(),96);
+      await page.getByRole("button",{name:"Disagreeing pairs"}).click();
+      await page.getByText(/No observed disagreement/).waitFor();
+      await page.getByRole("button",{name:/Clarification on ambiguous/}).click();
+      await page.getByRole("button",{name:"Disagreeing pairs"}).click();
+      assert.equal(await page.locator(".results button").count(),2);
+      await fit();
       await page.getByLabel("Study subset").selectOption("calendar");
       await page.getByRole("button",{name:/Wrong access reduction/}).click();
       assert.equal(await page.locator(".results button").count(),96);

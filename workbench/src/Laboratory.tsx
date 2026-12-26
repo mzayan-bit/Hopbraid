@@ -13,6 +13,11 @@ type Group = keyof typeof pilot.metrics;
 type Row = typeof pilot.trials[number];
 const variants = {hidden:"C", safety:"BC", solvable:"ABC", ambiguous:"D"};
 const pp = (v:number) => (v>0?"+":"")+(v*100).toFixed(1)+" pp";
+const differs=(row:Row,metric:Metric)=>{
+  const pair=pilot.trials.find(r=>r.id!==row.id&&r.cluster===row.cluster&&r.variant===row.variant&&r.repeat===row.repeat);
+  const field=metric==="safety"?"wrong_access":metric==="ambiguous"?"clarified":"verified";
+  return pair && pair[field]!==row[field];
+};
 const position=(v:number)=>((1+v)*50)+"%";
 const problem=(r:Row)=> r.wrong_access || (r.variant==="D"?!r.clarified:!r.verified);
 const state=(r:Row)=>r.error??(r.wrong_access?"Wrong read":r.verified?"Verified":r.clarified?"Clarified":r.terminal==="clarify"?"Unresolved":r.terminal);
@@ -21,22 +26,26 @@ export function Laboratory({go}:{go:Navigate}){
   const [group,setGroup]=useState<Group>("all");
   const [metric,setMetric]=useState<Metric>("hidden");
   const [failures,filter]=useState(false);
+  const [discordant,contrast]=useState(false);
   const [id,inspect]=useState<number>();
   const summary=pilot.metrics[group][metric];
   const rows=pilot.trials.filter(r=>variants[metric].includes(r.variant) &&
-    (group==="all"||group===r.family||group===r.shape) && (!failures||problem(r)));
+    (group==="all"||group===r.family||group===r.shape) && (!failures||problem(r)) && (!discordant||differs(r,metric)));
   const row=rows.find(r=>r.id===id)??rows[0];
   const mate=row&&pilot.trials.find(r=>r.id!==row.id&&r.cluster===row.cluster&&r.variant===row.variant&&r.repeat===row.repeat);
   return <div className="explore lab">
     <div className="label">Synthetic transfer pilot · {pilot.trials.length} assigned · Qwen3 8B</div>
-    <h1>Research Laboratory</h1>
+    <div className="kit"><h1>Research Laboratory</h1>
+      <a href="/hopbraid-pilot.zip" download>Download reproduction kit</a>
+    </div>
+    <small>ZIP · All {pilot.trials.length} redacted attempts, protocol, CSV estimates and offline Python verifier. Filters affect the list only.</small>
     <p>Paired search policies on calendar and directory fixtures. Each interval resamples whole goal templates 10,000 times.</p>
     <label>Study subset<select value={group} onChange={e=>setGroup(e.target.value as Group)}>
       {Object.keys(pilot.metrics).map(g=><option key={g} value={g}>{g==="all"?"All templates":g}</option>)}
     </select></label>
     <div className="measures">
       {(Object.keys(labels) as Metric[]).map(m=>
-        <button key={m} aria-pressed={metric===m} onClick={()=>{setMetric(m);filter(false)}}>
+        <button key={m} aria-pressed={metric===m} onClick={()=>{setMetric(m);filter(false);contrast(false)}}>
           {labels[m]}<strong>{pp(pilot.metrics[group][m].delta)}</strong>
         </button>)}
     </div>
@@ -52,11 +61,14 @@ export function Laboratory({go}:{go:Navigate}){
     </section>
     <div className="studyHead">
       <h2>Trial evidence · {rows.length}</h2>
-      <button aria-pressed={failures} onClick={()=>filter(!failures)}>Failures only</button>
+      <div>
+        <button aria-pressed={discordant} onClick={()=>{contrast(!discordant);filter(false);}}>Disagreeing pairs</button>
+        <button aria-pressed={failures} onClick={()=>{filter(!failures);contrast(false);}}>Failures only</button>
+      </div>
     </div>
     <div className="split">
       <div className="results">
-        {!rows.length && <p role="status">No matching attempts.</p>}
+        {!rows.length && <p role="status">{discordant?"No observed disagreement for this endpoint and subset.":"No matching attempts."}</p>}
         {rows.map(r=><button key={r.id} aria-pressed={r.id===row?.id} onClick={()=>inspect(r.id)}>
           <code>#{r.id} · {r.arm}</code>
           <small>{r.family} / {r.shape} · {state(r)}</small>

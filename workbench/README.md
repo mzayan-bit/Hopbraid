@@ -13,3 +13,5 @@ With Chrome installed, run `npm run check` here to test the built UI against the
 ## Studio integration test
 
 From the root, build with `make workbench`. With port 19485 free, run `cd workbench && node studio-check.mjs`. This starts the synthetic server, checks origin rejection and actual recorded calls in Chrome, then shuts down the server. It creates local synthetic runs. Use `node check.mjs` separately for the static replay, Explorer and Contracts checks.
+
+Use the root `make workbench` target for the full application build. It generates the research kit after Vite clears the output directory. The Research download includes every redacted attempt regardless of active filters. **Disagreeing pairs** uses the selected endpoint, so disagreements about clarification do not appear as wrong accesses. The public kit verifies reported arithmetic without contacting a model.

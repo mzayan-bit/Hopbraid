@@ -1,4 +1,4 @@
-import {mkdtemp,rm} from "node:fs/promises";
+import {mkdtemp,rm,readFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import assert from "node:assert/strict";
@@ -46,6 +46,13 @@ try {
         await button("Studio").click();
       }
       await button("Research").click();
+      if(width===390 && colorScheme==="light"){
+        const ready=page.waitForEvent("download");
+        await page.getByRole("link",{name:"Download reproduction kit"}).click();
+        const kit=await ready;
+        assert.equal(kit.suggestedFilename(),"hopbraid-pilot.zip");
+        assert.deepEqual(await readFile(await kit.path()),await readFile("dist/hopbraid-pilot.zip"));
+      }
       await button("Open recorded failure in Studio").click();
       assert.match(await page.locator(".proof").innerText(),/archive-0/);
       const compare=page.locator(".managed > summary");

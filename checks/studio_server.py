@@ -55,6 +55,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         if self.path == "/":
             return self.reply((DIST / "index.html").read_bytes(), "text/html; charset=utf-8")
+        if self.path == "/hopbraid-pilot.zip":
+            kit = DIST / "hopbraid-pilot.zip"
+            if not kit.is_file() or kit.is_symlink():
+                return self.send_error(404)
+            return self.reply(kit.read_bytes(), "application/zip")
         for asset in (DIST / "assets").glob("*"):
             if (
                 asset.suffix in {".js", ".css"}

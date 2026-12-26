@@ -16,3 +16,7 @@
 !workbench/src/*.tsx
 !workbench/src/*.css
 !research/managed-evidence.json
+!research/transfer/export.py
+!research/transfer/public_stats.py
+!research/transfer/PROTOCOL.md
+!research/transfer/manifest.json
