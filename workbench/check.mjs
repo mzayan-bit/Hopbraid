@@ -28,6 +28,11 @@ try {
       const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await fit();
       assert.match(await page.locator(".proof").innerText(), /archive-0/);
+      const path=page.getByLabel("Recorded decision path");
+      await path.getByRole("button",{name:/Proposal/}).click();
+      assert.match(await page.locator(".proof").innerText(),/"number": 46/);
+      await path.getByRole("button",{name:/Issue read/}).click();
+      assert.match(await page.locator(".timeline [aria-pressed=true]").innerText(),/read/);
       await page.getByRole("button",{name:"Research", exact:true}).click();
       await page.getByRole("heading",{name:"Research Laboratory"}).waitFor();
       assert.equal(await page.locator(".results button").count(),96);

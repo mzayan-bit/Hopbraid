@@ -1,4 +1,4 @@
-header{flex-wrap:wrap;gap:5px;max-width:1260px}
+header{flex-wrap:wrap;gap:5px;max-width:1260px;padding-block:18px;border-bottom:1px solid var(--line)}
 header button{font-size:14px;padding:9px 10px}
 .keys{margin-left:auto;border:1px solid var(--line);font:12px ui-monospace,monospace}
 dialog{background:var(--paper);color:var(--ink);width:min(92vw,460px);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 22px 95px #04151940}

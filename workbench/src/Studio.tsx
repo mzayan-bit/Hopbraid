@@ -21,6 +21,31 @@ const pretty=(value:unknown)=>JSON.stringify(value,null,2);
 const title=(r:Row)=>r.event.step;
 const status=(r:Row)=>r.data.status??r.event.kind;
 
+function RecordedPath({selected,choose}:{selected:Row;choose:(r:Row)=>void}){
+  const source=firstError[0].data.source!;
+  const choice=firstError[1].data.choice!;
+  const result=firstError[2].data.result!;
+  const report=firstError[3].data.report!;
+  const usage=firstError[3].data.usage!;
+  const nodes=[
+    ["Deployment",source.namespace+" "+source.reference,source.revision],
+    ["Proposal",choice.action+"("+choice.number+")","Project number"],
+    ["Issue read","#"+result.number,result.revision],
+    ["Report",report.owner,"Cites #"+firstError[3].data.citation],
+  ];
+  return <section className="recordPath" aria-label="Recorded decision path">
+    <div className="recordHeading"><strong>Identity mismatch</strong><code>{source.repository}</code></div>
+    <ol>{nodes.map(([name,value,detail],index)=><li key={name}>
+      <button aria-pressed={original[index]===selected} onClick={()=>choose(original[index])}>
+        <small>0{original[index].event.sequence} · {name}</small>
+        <strong>{value}</strong><code>{detail}</code>
+      </button>
+    </li>)}</ol>
+    <div className="recordHeading"><span>{usage.calls} tool call · {usage.inputs+usage.outputs} tokens</span>
+      <span>{firstError[0].data.model} · ${usage.usd} API</span></div>
+  </section>;
+}
+
 function Evidence({row,link}:{row:Row;link?:Link}){
   return <aside className="proof" aria-label="Evidence">
     <div className="label">Evidence · #{row.event.sequence}</div>
@@ -162,8 +187,7 @@ export function Studio({settings,target,go}:{settings:Settings;target?:Selection
   },[rows,selected,link]);
   return <div className="explore studio">
     <div className="label">Local · synthetic investigations</div>
-    <h1>Workflow Studio</h1>
-    <ManagedEvidence/>
+    <div className="studioTitle"><h1>Workflow Studio</h1><ManagedEvidence/></div>
     <form onSubmit={e=>{e.preventDefault();void execute();}}>
       <label>Investigation goal<input required maxLength={400} value={goal} onChange={e=>setGoal(e.target.value)}/></label>
       <label>Fixture<select value={variant} onChange={e=>setVariant(e.target.value)}>
@@ -238,6 +262,7 @@ export function Studio({settings,target,go}:{settings:Settings;target?:Selection
     </label>
     <div className="board" style={{"--proof-size":width+"%"} as React.CSSProperties}>
       <div>
+        {rows===original&&<RecordedPath selected={selected} choose={focus}/>}
         {nodes.length>0 && <section ref={graph} aria-label="Execution graph" className="dag">
           <svg aria-hidden="true" className="wires">{paths.map((path,i)=><path key={i} d={path}/>)}</svg>
           {levels.map(level=><div key={level} className="layer">
