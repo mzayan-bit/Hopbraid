@@ -44,3 +44,25 @@ def test_audit_canary_and_failed_delivery():
         policy.send(routes, "private", Level.PUBLIC, b"private")
     assert [r.decision for r in recorded] == ["authorized", "transport-error", "denied"]
     assert "private" not in repr(recorded)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"Authorization: synthetic",
+        b'{"access_token":"fixture"}',
+        b"https://fixture:dummy@example.invalid/test",
+        b"Cookie: fixture",
+        b"test-marker",
+        b'{"token":"test-marker"}',
+    ],
+)
+def test_markers_denied_before_exchange_and_audit(raw):
+    sent = []
+    logs = []
+    policy = Policy(Mode.HYBRID, logs.append, credentials=lambda: ("test-marker",))
+    routes = {"test-marker": Route(sent.append, frozenset(Level))}
+    with pytest.raises(PermissionError):
+        policy.send(routes, "test-marker", Level.PUBLIC, raw, approved=True)
+    assert not sent and logs[-1].decision == "denied" and logs[-1].route is None
+    assert "test-marker" not in repr(logs)

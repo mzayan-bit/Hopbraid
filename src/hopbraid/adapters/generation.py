@@ -116,6 +116,10 @@ def generate(
     if not isinstance(text, str) or type(limit) is not int or not 1 <= limit <= 4096:
         raise ValueError("invalid generation request")
     provider = endpoint.provider
+    if len(text) > 65536:
+        raise ValueError("generation request too large")
+    if provider is not Provider.OLLAMA:
+        text = policy.redact(text)
     raw = json.dumps(body(provider, endpoint.model, text, limit), allow_nan=False).encode()
     if len(raw) > 65536:
         raise ValueError("generation request too large")

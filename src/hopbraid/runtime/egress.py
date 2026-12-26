@@ -1,8 +1,19 @@
 """Host-owned allowlist for classified transfers to configured transports."""
 
+import json
+import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
+
+# Conservative markers, not a classifier. An unrecognized payload still needs host review.
+CREDENTIAL = re.compile(
+    rb"""(?ix)
+    (?:authorization|proxy-authorization|cookie|api[-_ ]?key|access[-_ ]?token|password|client[-_ ]?secret)
+    ["']?\s*[:=] | \bbearer\s+\S+ | -----BEGIN[ ](?:[A-Z0-9]+[ ])*PRIVATE[ ]KEY-----
+    | [a-z][a-z0-9+.-]{0,20}://[^/:\s@]+:[^/\s@]+@
+    """
+)
 
 
 class Mode(StrEnum):
@@ -42,6 +53,28 @@ class Policy:
     mode: Mode = Mode.LOCAL
     audit: Callable[[Transfer], None] | None = None
 
+    credentials: Callable[[], tuple[str, ...]] = field(default=tuple, repr=False, compare=False)
+
+    def _values(self):
+        values = self.credentials()
+        if not isinstance(values, tuple) or any(not isinstance(s, str) or not s for s in values):
+            raise PermissionError("invalid credential inventory")
+        return sorted(set(values), key=len, reverse=True)
+
+    def redact(self, text: str):
+        """Remove known literals before JSON serialization, including quotes and Unicode."""
+        for value in self._values():
+            text = text.replace(value, "[REDACTED]")
+        return text
+
+    def _unsafe(self, payload: bytes):
+        if CREDENTIAL.search(payload.replace(b'\\"', b'"')):
+            return True
+        for value in self._values():
+            if value.encode() in payload or json.dumps(value)[1:-1].encode() in payload:
+                return True
+        return False
+
     def send(
         self,
         routes: dict[str, Route],
@@ -67,7 +100,11 @@ class Policy:
                         else "inference"
                         if route.inference
                         else "tool",
-                        destination if route else None,
+                        destination
+                        if route
+                        and re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", destination)
+                        and self.redact(destination) == destination
+                        else None,
                         len(payload) if isinstance(payload, bytes) else 0,
                         decision,
                     )
@@ -86,6 +123,7 @@ class Policy:
             or contains_secret is not False
             or not isinstance(payload, bytes)
             or len(payload) > 65536
+            or self._unsafe(payload)
         ):
             record("denied")
             raise PermissionError("outbound transfer denied")

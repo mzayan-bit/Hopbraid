@@ -40,7 +40,7 @@ def exercise(port, received):
     }
     send(b"before")
     for mode in Mode:
-        policy = Policy(mode, audit.append)
+        policy = Policy(mode, audit.append, credentials=lambda: (marker,))
         start = len(received)
         for _ in range(2):
             try:
@@ -55,6 +55,7 @@ def exercise(port, received):
                 ("tool", None, False),
                 ("tool", Level.CONFIDENTIAL, False),
                 ("tool", Level.PUBLIC, True),
+                ("tool", Level.PUBLIC, False),
             ]:
                 try:
                     policy.send(routes, name, level, marker.encode(), contains_secret=secret)
@@ -69,7 +70,7 @@ def exercise(port, received):
             if mode != Mode.OFFLINE:
                 raise
         try:
-            generate(policy, providers, "host", "public", Level.PUBLIC, secret_free=True)
+            generate(policy, providers, "host", "public " + marker, Level.PUBLIC, secret_free=True)
         except PermissionError:
             if mode == Mode.HYBRID:
                 raise
@@ -81,11 +82,12 @@ def exercise(port, received):
     if (
         received[:3] != [b"before", b"public", b"public"]
         or received[-1] != b"after"
+        or b"[REDACTED]" not in received[-2]
         or marker in repr((received, audit))
     ):
         raise RuntimeError("receiver or audit privacy failure")
     if (
-        sum(a.decision == "denied" for a in audit) != 33
+        sum(a.decision == "denied" for a in audit) != 39
         or sum(a.decision == "delivered" for a in audit) != 3
     ):
         raise RuntimeError("audit mismatch")

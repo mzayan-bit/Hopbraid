@@ -116,3 +116,25 @@ def test_no_implicit_retry_or_hosted_fallback():
                             secret_free=reviewed,
                         )
     assert calls == ["local"] * 3
+
+
+def test_hosted_text_redacts_known_literals_without_widening_permission():
+    calls = []
+    audit = []
+    token = 'synthetic-é-"quoted"'
+    policy = Policy(Mode.HYBRID, audit.append, credentials=lambda: (token[:9], token))
+
+    def exchange(raw):
+        calls.append(json.loads(raw))
+        return {"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]}
+
+    endpoints = {"test": Endpoint(Provider.COMPATIBLE, "fixed", exchange, True)}
+    for level in (None, Level.INTERNAL, Level.CONFIDENTIAL, Level.RESTRICTED):
+        with pytest.raises(PermissionError):
+            generate(policy, endpoints, "test", token, level, secret_free=True)
+    with pytest.raises(PermissionError):
+        generate(policy, endpoints, "test", token, Level.PUBLIC)
+    assert not calls
+    generate(policy, endpoints, "test", f"public {token} {token}", Level.PUBLIC, secret_free=True)
+    assert calls[0]["messages"][0]["content"] == "public [REDACTED] [REDACTED]"
+    assert token not in repr((policy, audit, calls))
