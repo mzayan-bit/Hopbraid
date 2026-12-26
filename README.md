@@ -190,3 +190,7 @@ Start `make studio` and open the printed loopback address. Use **Ctrl K** or **â
 Run `.venv/bin/python -m checks.studio_scope` to exercise positive playback, mismatched-workspace rejection, index filtering and an access-log marker through a temporary loopback server. The demo service omits raw HTTP access logs. This test covers the fixed local identity only.
 
 To rehearse moving an approved synthetic operation between independent Docker volumes, free port 19485, install the native environment and run `sh checks/restore_volume.sh`. The script creates isolated Compose projects, stops the source before restoring, verifies a single local effect, and stops both services. It leaves both named volumes and a private temporary receipt directory for inspection. This is a disposable fixture rehearsal. Never operate two copies of a production approval ledger. A restored snapshot cannot establish whether newer external effects occurred.
+
+### Dependency notices
+
+The full native and Compose builds collect the installed Python core and browser runtime license texts. Download them from **Configuration** or read `workbench/dist/notices.txt` after `make workbench`. The collector checks package versions against both lockfiles. It excludes optional integrations, development tools, model weights and base images. Review those separately if distributing them. No license for the Hopbraid project itself is granted by this inventory.

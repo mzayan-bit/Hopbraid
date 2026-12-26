@@ -147,6 +147,7 @@ export function Configuration({settings,save}:{settings:Settings;save:(s:Setting
     </form>
     {error&&<p role="alert">Browser storage unavailable. Preferences were not saved.</p>}
     <h2>Execution boundary</h2>
+    <a className="notices" href="/notices.txt" download>Download runtime dependency notices</a>
     <p>Studio uses deterministic local fixtures. Hosted models and external writes are unavailable here. Provider credentials and network permissions stay under host control.</p>
   </div>;
 }

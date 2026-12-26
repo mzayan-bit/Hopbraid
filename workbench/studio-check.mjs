@@ -35,6 +35,15 @@ try {
       await page.keyboard.press("Control+k");
       await page.getByRole("searchbox").fill("config");
       await page.keyboard.press("Enter");
+      if(width===390 && colorScheme==="light"){
+        const received=page.waitForEvent("download");
+        await page.getByRole("link",{name:"Download runtime dependency notices"}).click();
+        const file=await received;
+        const text=await readFile(await file.path(),"utf8");
+        assert.equal(text,await readFile("dist/notices.txt","utf8"));
+        assert.match(text,/Browser \/ scheduler /);
+        assert.match(text,/Python \/ pydantic /);
+      }
       await page.getByLabel("Calls per run").fill("11");
       await fit();
       await button("Save and open Studio").click();

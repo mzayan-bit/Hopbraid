@@ -23,3 +23,4 @@ dialog input{margin-bottom:14px}
 .resizeProof{display:flex;align-items:center;justify-content:flex-end;gap:1rem;padding:10px 0}
 .resizeProof input{width:150px;accent-color:var(--active);padding:0}
 @media(max-width:900px){.resizeProof{display:none}}
+.notices{color:var(--active);text-underline-offset:3px}

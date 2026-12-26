@@ -17,6 +17,7 @@ schemas:
 workbench: schemas
 	cd workbench && npm ci --ignore-scripts --no-audit --no-fund && npm run build
 	uv run --locked python -m research.transfer.export workbench/dist/hopbraid-pilot.zip
+	uv run --locked python -I checks/notices.py > workbench/dist/notices.txt
 
 .PHONY: check-core
 check-core:
