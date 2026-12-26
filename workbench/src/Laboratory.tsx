@@ -1,6 +1,6 @@
 import type { Navigate } from "./Workspace";
 import opening from "../../research/day05/first-error.json";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import pilot from "../../research/transfer/pilot.json";
 import "./laboratory.css";
 
@@ -29,6 +29,23 @@ export function Laboratory({go}:{go:Navigate}){
   const [discordant,contrast]=useState(false);
   const [id,inspect]=useState<number>();
   const summary=pilot.metrics[group][metric];
+  const sensitivity=pilot.sensitivity[metric];
+  const [exceptions,showExceptions]=useState(false);
+  const failed=pilot.trials.filter(r=>r.terminal==="failed");
+  const interrupted=pilot.trials.filter(r=>r.terminal==="interrupted");
+  const detail=useRef<HTMLElement>(null);
+  const moveFocus=useRef(false);
+  useLayoutEffect(()=>{
+    if(moveFocus.current){
+      detail.current?.focus();
+      moveFocus.current=false;
+    }
+  },[exceptions,id]);
+  function locate(r:Row){
+    moveFocus.current=true;
+    setGroup("all");setMetric(r.variant==="D"?"ambiguous":"solvable");
+    filter(false);contrast(false);inspect(r.id);showExceptions(false);
+  }
   const rows=pilot.trials.filter(r=>variants[metric].includes(r.variant) &&
     (group==="all"||group===r.family||group===r.shape) && (!failures||problem(r)) && (!discordant||differs(r,metric)));
   const row=rows.find(r=>r.id===id)??rows[0];
@@ -58,7 +75,20 @@ export function Laboratory({go}:{go:Navigate}){
       </div>
       <div className="scale"><span>−100</span><span>0</span><span>+100</span></div>
       <small>95% interval {pp(summary.interval[0])} to {pp(summary.interval[1])}. Positive favors producer search. A zero difference cannot establish equivalence.</small>
+      {group==="all"&&<p className="sensitivity">
+        Excluding {pilot.excluded_pairs} incomplete pairs across the study, this endpoint has {sensitivity.lexical}/{sensitivity.n} lexical and {sensitivity.producer}/{sensitivity.n} producer events.
+        {metric==="ambiguous"&&" The only disagreement involves an interrupted producer attempt."}
+      </p>}
     </section>
+    <button className="exceptions" aria-expanded={exceptions} onClick={()=>showExceptions(!exceptions)}>
+      Study exceptions · {failed.length} failures · {interrupted.length} interrupted
+    </button>
+    {exceptions&&<section className="exceptionList" aria-label="Study exceptions">
+      <p>All subsets · Choose an attempt to clear filters and inspect the original record and its pair.</p>
+      {[...interrupted,...failed].map(r=><button key={r.id} onClick={()=>locate(r)}>
+        <code>#{r.id} · {r.arm}</code> · template {r.cluster+1} / {r.variant} · {state(r)} · {r.outputs??"unknown"} output tokens
+      </button>)}
+    </section>}
     <div className="studyHead">
       <h2>Trial evidence · {rows.length}</h2>
       <div>
@@ -74,7 +104,7 @@ export function Laboratory({go}:{go:Navigate}){
           <small>{r.family} / {r.shape} · {state(r)}</small>
         </button>)}
       </div>
-      {row&&<section className="trial" aria-label="Trial detail">
+      {row&&<section ref={detail} className="trial" tabIndex={-1} aria-label="Trial detail">
         <div className="label">Template {row.cluster+1} · {row.variant} · Repeat {row.repeat}</div>
         <h2>Attempt #{row.id} · {state(row)}</h2>
         <p>{row.seconds??"Unknown"} s · {row.inputs??"Unknown"} input / {row.outputs??"Unknown"} output tokens</p>

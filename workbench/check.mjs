@@ -42,6 +42,14 @@ try {
       await page.getByRole("button",{name:"Disagreeing pairs"}).click();
       assert.equal(await page.locator(".results button").count(),2);
       await fit();
+      await page.getByRole("button",{name:/Study exceptions/}).click();
+      const exceptions=page.getByRole("region",{name:"Study exceptions"});
+      assert.equal(await exceptions.getByRole("button").count(),13);
+      await exceptions.getByRole("button",{name:/#119 /}).click();
+      await page.getByRole("heading",{name:/Attempt #119 · interrupted/}).waitFor();
+      assert.equal(await page.locator(".trial:focus").count(),1);
+      await page.getByRole("button",{name:/Inspect paired attempt #120/}).click();
+      await page.getByRole("heading",{name:/Attempt #120 · Clarified/}).waitFor();
       await page.getByLabel("Study subset").selectOption("calendar");
       await page.getByRole("button",{name:/Wrong access reduction/}).click();
       assert.equal(await page.locator(".results button").count(),96);

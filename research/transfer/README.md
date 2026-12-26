@@ -32,3 +32,13 @@ The primary benefit gate failed. The guarded read path left little room to reduc
 Run `.venv/bin/python -m research.transfer.export artifacts/pilot.zip` with a new output path. The archive is deterministic and contains exactly six files. It includes the pinned public results, study manifest, protocol, CSV estimates, instructions and the shared arithmetic in a standard-library verifier. Compare the archive with a locally built copy from the reviewed commit before running any extracted code.
 
 In a fresh directory containing those extracted files, run `python3 -I -S verify.py > reproduced.csv` using Python 3.11 and compare with `cmp estimates.csv reproduced.csv`. The check recomputes all published estimates and usage from redacted rows. No private state, API or model is needed. The checksum pins the published evidence, so a changed input requires a separate study and export. Reproduction checks arithmetic only. It cannot independently verify the private observations or establish scientific novelty.
+
+## Failure review · 26 December 2026
+
+The only discordant clarification pair was #119 and #120. The producer assignment stopped before a response was saved, and the lexical assignment asked for clarification. This pair accounts for the entire −2.08 percentage point difference on D. It does not show that the two methods made different semantic decisions on the same evidence.
+
+All 12 validation failures were consecutive attempts #179–190 on calendar template 11 (zero-based cluster 10, chained dependencies). Both arms failed on both repeats of B, C and D. Every failure logged 96 output tokens, the configured limit. No other timed row reached 96. On the same template the four A attempts returned reports after 29 output tokens each. The evidence does not establish whether truncation caused the invalid responses. Template, prompt and assignment order are confounded here.
+
+Keep all assigned attempts in the main estimates. The paired sensitivity analysis removes seven pairs, leaving 140/140 solvable completions and 45/45 clarifications in both arms. Excluding an entire set of hard conditions can make these rates optimistic. To test the token-limit hypothesis, use new templates with randomized output caps and fixed models, preserve termination metadata and score schema validity separately from retrieval. Do not rerun this split to select a cap.
+
+Open **Study exceptions** in Research Laboratory to inspect each row. With the full population selected, the contrast panel reports both assigned and complete-pair estimates.
