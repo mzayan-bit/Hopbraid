@@ -8,6 +8,12 @@ Hopbraid investigates a failure that survives schema validation. Two tools can a
 
 This repository is in early development. There are no validated benchmark or production-readiness claims. The Python library lives under `src/hopbraid`. Research cases, optional integrations and the workbench stay outside the core dependency path.
 
+## Preview rehearsal
+
+From a fresh checkout, use Python 3.11, uv, Node 24, npm, Make and Chrome. Leave loopback port 19485 free. Run `make check-preview` to test the native application. The command installs the locked dependencies and optional framework checks, builds the workbench, verifies public pilot arithmetic and the offline export, tests isolated recovery and transfer controls, checks all four planning interfaces, runs two managed routes and exercises the browser. It uses synthetic data and local services. It never requests model inference. The initial dependency installation requires network access.
+
+On macOS, run `make check-boundary` separately to exercise the sandboxed child-process probe. With Docker running, use `sh checks/restore_volume.sh` for the separate-volume rehearsal. The native suite does not certify external provider availability, hosted writes, tenant isolation or OS-wide offline operation.
+
 ## Local verification
 
 Install uv and Python 3.11.15. From the repository root run `make check`. The first sync downloads locked dependencies. Tests require no model, API credentials or paid service.

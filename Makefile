@@ -58,3 +58,14 @@ check-frameworks:
 .PHONY: check-transfers
 check-transfers:
 	uv run --locked python -m checks.transfer_matrix
+
+.PHONY: check-preview
+# Run serially. uv sync and the Studio browser check each own shared local state.
+check-preview:
+	$(MAKE) -j1 check check-core workbench
+	.venv/bin/python -m checks.verify_pilot
+	.venv/bin/python -m checks.studio_scope
+	$(MAKE) -j1 check-recovery check-transfers
+	UV_PROJECT_ENVIRONMENT=.cache/parity $(MAKE) -j1 check-parity check-managed
+	$(MAKE) -j1 check-frameworks
+	cd workbench && node studio-check.mjs && node check.mjs
