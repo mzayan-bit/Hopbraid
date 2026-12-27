@@ -6,6 +6,8 @@ import json
 import re
 from urllib.parse import urlencode
 
+from hopbraid.runtime.egress import Level, Policy, Route
+
 from .registry import ReadTool
 from .schema import signature
 
@@ -28,7 +30,15 @@ def _get(port: int, target: str) -> dict:
 
 
 def local_get(
-    spec: dict, *, workspace: str, provider: str, permission: str, port: int, path: str
+    spec: dict,
+    *,
+    workspace: str,
+    provider: str,
+    permission: str,
+    port: int,
+    path: str,
+    policy: Policy,
+    level: Level | None,
 ) -> ReadTool:
     """Bind one trusted read. The caller pins the port independently of the document."""
     if not spec["openapi"].startswith("3.1.") or not 1 <= port <= 65535:
@@ -84,6 +94,24 @@ def local_get(
                 if k not in segments
             }
         )
-        return await asyncio.to_thread(_get, port, target + ("?" + query if query else ""))
+        wire = (target + ("?" + query if query else "")).encode("ascii")
+        original = json.dumps(arguments, ensure_ascii=False, allow_nan=False).encode()
+
+        def request():
+            result = []
+
+            def deliver(raw):
+                result.append(_get(port, raw.decode("ascii")))
+
+            policy.send(
+                {provider: Route(deliver, frozenset({Level.PUBLIC}))},
+                provider,
+                level,
+                wire,
+                before_encoding=original,
+            )
+            return result[0]
+
+        return await asyncio.to_thread(request)
 
     return ReadTool(sig, invoke)

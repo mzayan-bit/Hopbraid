@@ -16,6 +16,7 @@ from hopbraid.adapters.mcp import mcp_read
 from hopbraid.adapters.openapi import local_get
 from hopbraid.adapters.python import python_read
 from hopbraid.adapters.registry import Registry
+from hopbraid.runtime.egress import Level, Policy
 from research.outcomes import score
 
 WORLD = json.loads(
@@ -85,7 +86,11 @@ async def exercise(port: int, client: ClientSession) -> None:
     config = {"workspace": "lab", "provider": "fixture", "permission": "fixture.read"}
     read = registry.register(await mcp_read(client, operation="deployment", **config))
     resolve = registry.register(python_read(local_number, version="1", **config))
-    issue = registry.register(local_get(document(port), port=port, path=PATH, **config))
+    issue = registry.register(
+        local_get(
+            document(port), port=port, path=PATH, policy=Policy(), level=Level.PUBLIC, **config
+        )
+    )
     if resolve.outputs is not None:
         raise AssertionError("missing output declaration was fabricated")
 

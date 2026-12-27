@@ -84,6 +84,7 @@ class Policy:
         *,
         approved: bool = False,
         contains_secret: bool = False,
+        before_encoding: bytes = b"",
     ):
         route = routes.get(destination)
 
@@ -123,7 +124,10 @@ class Policy:
             or contains_secret is not False
             or not isinstance(payload, bytes)
             or len(payload) > 65536
+            or not isinstance(before_encoding, bytes)
+            or len(before_encoding) > 65536
             or self._unsafe(payload)
+            or (before_encoding and self._unsafe(before_encoding))
         ):
             record("denied")
             raise PermissionError("outbound transfer denied")

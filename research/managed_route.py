@@ -15,6 +15,7 @@ from hopbraid.adapters.openapi import local_get
 from hopbraid.adapters.python import python_read
 from hopbraid.adapters.registry import Registry
 from hopbraid.managed import annotate, investigate
+from hopbraid.runtime.egress import Level, Policy
 from hopbraid.sdk import Identity
 from research.local_route import PATH, WORLD, Issues, document, local_number
 
@@ -73,7 +74,14 @@ async def exercise(client, port, *, mirror=False):
         )
         issue = registry.register(
             annotate(
-                local_get(document(port), port=port, path=PATH, **config),
+                local_get(
+                    document(port),
+                    port=port,
+                    path=PATH,
+                    policy=Policy(),
+                    level=Level.PUBLIC,
+                    **config,
+                ),
                 {
                     ("inputs", "project"): project,
                     ("inputs", "iid"): local,

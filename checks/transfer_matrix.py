@@ -1,11 +1,46 @@
 """Verify policy decisions at a real loopback receiver with synthetic inputs only."""
 
+import asyncio
 import http.client
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
 from hopbraid.adapters.generation import Endpoint, Provider, generate
+from hopbraid.adapters.openapi import local_get
+from hopbraid.adapters.registry import Registry
 from hopbraid.runtime.egress import Level, Mode, Policy, Route
+
+
+async def lookup(port, policy, level, tag):
+    path = "/lookup"
+    op = {
+        "operationId": "lookup",
+        "parameters": [{"in": "query", "name": "tag", "schema": {"type": "string"}}],
+        "responses": {"200": {"content": {"application/json": {}}}},
+    }
+    spec = {
+        "openapi": "3.1.0",
+        "servers": [{"url": f"http://127.0.0.1:{port}"}],
+        "paths": {path: {"get": op}},
+    }
+    registry = Registry("lab")
+    cap = registry.register(
+        local_get(
+            spec,
+            workspace="lab",
+            provider="fixture",
+            permission="read",
+            port=port,
+            path=path,
+            policy=policy,
+            level=level,
+        )
+    )
+    result = await registry.call(
+        cap.capability_id, cap.revision, {"tag": tag}, grants=frozenset({"read"})
+    )
+    if result != {"found": True}:
+        raise RuntimeError("GET response mismatch")
 
 
 def exercise(port, received):
@@ -49,23 +84,34 @@ def exercise(port, received):
                 pass
             else:
                 raise RuntimeError("model outage masked")
-            for name, level, secret in [
-                ("events", Level.PUBLIC, False),
-                (marker, Level.PUBLIC, False),
-                ("tool", None, False),
-                ("tool", Level.CONFIDENTIAL, False),
-                ("tool", Level.PUBLIC, True),
-                ("tool", Level.PUBLIC, False),
+            for classification, tag in [
+                (None, "public"),
+                (Level.CONFIDENTIAL, "public"),
+                (Level.PUBLIC, marker),
             ]:
                 try:
-                    policy.send(routes, name, level, marker.encode(), contains_secret=secret)
+                    asyncio.run(lookup(port, policy, classification, tag))
+                except PermissionError:
+                    continue
+                raise RuntimeError("unexpected OpenAPI permission")
+            # Isolate each denial so a second rule cannot mask a regression.
+            for name, level, secret, raw in [
+                ("events", Level.PUBLIC, False, b"public"),
+                (marker, Level.PUBLIC, False, b"public"),
+                ("tool", None, False, b"public"),
+                ("tool", Level.CONFIDENTIAL, False, b"public"),
+                ("tool", Level.PUBLIC, True, b"public"),
+                ("tool", Level.PUBLIC, False, marker.encode()),
+            ]:
+                try:
+                    policy.send(routes, name, level, raw, contains_secret=secret)
                 except PermissionError:
                     continue
                 raise RuntimeError("unexpected permission")
         if len(received) != start:
             raise RuntimeError("retry or fallback escaped")
         try:
-            policy.send(routes, "tool", Level.PUBLIC, b"public")
+            asyncio.run(lookup(port, policy, Level.PUBLIC, "public"))
         except PermissionError:
             if mode != Mode.OFFLINE:
                 raise
@@ -77,17 +123,20 @@ def exercise(port, received):
         count = len(received) - start
         if count != {Mode.OFFLINE: 0, Mode.LOCAL: 1, Mode.HYBRID: 2}[mode]:
             raise RuntimeError("unexpected receiver count")
+        telemetry = [a.decision for a in audit if a.mode == mode.value and a.purpose == "telemetry"]
+        if telemetry != ["denied", "denied"]:
+            raise RuntimeError("telemetry retry missing from audit")
         print(mode.value, count, "authorized requests received")
     send(b"after")
     if (
-        received[:3] != [b"before", b"public", b"public"]
+        received[:3] != [b"before", b"/lookup?tag=public", b"/lookup?tag=public"]
         or received[-1] != b"after"
         or b"[REDACTED]" not in received[-2]
         or marker in repr((received, audit))
     ):
         raise RuntimeError("receiver or audit privacy failure")
     if (
-        sum(a.decision == "denied" for a in audit) != 39
+        sum(a.decision == "denied" for a in audit) != 57
         or sum(a.decision == "delivered" for a in audit) != 3
     ):
         raise RuntimeError("audit mismatch")
@@ -97,6 +146,13 @@ def main():
     received = []
 
     class Receiver(BaseHTTPRequestHandler):
+        def do_GET(self):
+            received.append(self.path.encode())
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"found":true}')
+
         def do_POST(self):
             received.append(self.rfile.read(int(self.headers["Content-Length"])))
             self.send_response(204)
