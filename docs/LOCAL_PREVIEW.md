@@ -6,7 +6,7 @@ This archive contains a Python wheel, a prebuilt workbench, an SDK example, depe
 
 ## Start on macOS or Linux
 
-Extract into an empty private directory. Open a terminal there. Install uv and Python 3.11 first. No Node installation or model is needed. The first setup can download locked Python dependencies if absent from the local cache. No API credentials are required.
+Extract into an empty private directory. Open a terminal there. Install Python 3.11 and choose either uv or the standard venv and pip tools. No Node installation or model is needed. The first setup can download locked Python dependencies if absent from the local cache. No API credentials are required.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
@@ -14,6 +14,18 @@ uv venv --python 3.11
 uv pip install --python .venv/bin/python --require-hashes -r requirements.txt
 .venv/bin/python -I checks/studio_server.py
 ```
+
+If you use pip, start in a fresh extraction and run this sequence instead.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+python3.11 -m venv .venv
+.venv/bin/python -I -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r requirements.txt
+.venv/bin/python -I -m pip check
+.venv/bin/python -I checks/studio_server.py
+```
+
+If no compatible wheel is available, leave hash checking enabled and use a supported interpreter and platform. Installation requires access to dependencies in a cache or on a package index. The ZIP alone is insufficient for a new offline machine.
 
 Open http://127.0.0.1:19485 in a browser on the same machine. Press Ctrl C to stop the server. Use the last command to restart it. The manifest detects changed files. It does not authenticate the distributor. Compare the outer ZIP digest with a trusted copy before running the preview.
 
@@ -48,6 +60,8 @@ Use new destination paths. Keep the snapshot protected. It includes intermediate
 ```
 
 Stop the old service before launching the restored copy. Reopen **Recent runs** and check recorded evidence. Do not run two copies of a restored approval ledger. Treat unknown outcomes as unresolved until checked against the receiver. Configuration preferences are stored separately in your browser.
+
+Backup and restore check SQLite integrity, replay each recorded run and check the available review tables for inconsistent checkpoints, reservations and receipts. These checks assume a trusted source. They cannot detect every edit or prove that a snapshot is current. An older copy can predate a successful write. Before any new dispatch, compare with the authoritative receiver and keep the original ledger protected. If verification fails, preserve both originals, use a fresh destination and investigate the discrepancy. Never edit a decision or erase an intent to unblock execution.
 
 ## Boundaries
 

@@ -153,7 +153,9 @@ try {
       assert.match(await page.locator(".lineage pre").last().innerText(),/team-2/);
       await fit();
       await button("Run fresh").click();
-      await page.getByText("Compare source and current run").click();
+      // The prior branch stays visible while Studio loads the new run and its source.
+      const freshComparison=page.locator("details.lineage").filter({hasText:"Fresh execution · source history digest"});
+      await freshComparison.getByText("Compare source and current run",{exact:true}).click();
       await page.getByText(/Fresh execution · source history digest/).waitFor();
       await button("Recent runs").click();
       await page.locator(".recentRuns button").first().click();
