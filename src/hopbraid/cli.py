@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from hopbraid.demo.engine import investigate
@@ -40,8 +41,14 @@ def main(argv=None):
     if args.command == "plan":
         from hopbraid.sdk import plan_json
 
-        with args.file.open("rb") as stream:
-            print(plan_json(stream.read(65537)))
+        try:
+            with args.file.open("rb") as stream:
+                result = plan_json(stream.read(65537))
+        except (ValueError, PermissionError, OSError, RecursionError):
+            # Validation errors can include raw input and local filenames.
+            print("Cannot compile plan. Check file, schema, scope and size.", file=sys.stderr)
+            return 2
+        print(result)
         return 0
     run = (
         args.run

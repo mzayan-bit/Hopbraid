@@ -70,3 +70,14 @@ def test_competing_complete_routes_remain_visible():
     )
     result = compile_plan(request.model_copy(update={"tools": (*request.tools, other)}), LOCAL)
     assert set(result.operations.values()) == {t.capability_id for t in (*request.tools, other)}
+
+
+@pytest.mark.parametrize("data", [None, b'{"goal":"private-fixture"}', b"x" * 65537])
+def test_invalid_cli_request_does_not_echo_input_or_filename(tmp_path, capsys, data):
+    path = tmp_path / "private-fixture"
+    if data is not None:
+        path.write_bytes(data)
+    assert main(["plan", str(path)]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out and "Cannot compile plan" in captured.err
+    assert "private-fixture" not in captured.err
