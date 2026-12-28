@@ -65,7 +65,15 @@ def compile_plan(request: PlanRequest, identity: Identity) -> Compiled:
     operations = {}
     steps = []
     sources = {}
-    for i, key in enumerate(route.producers, 1):
+    # Forward reachability can include prerequisites of an impossible alternative.
+    # Trace all contributing reads backwards, keeping competing evidence intact.
+    needed = {target}
+    contributing = []
+    for key in reversed(route.producers):
+        if rules[key].gives & needed:
+            contributing.append(key)
+            needed.update(rules[key].needs - known)
+    for i, key in enumerate(reversed(contributing), 1):
         op = f"step-{i}"
         deps = sorted({p for need in rules[key].needs - known for p in sources[need]})
         steps.append(

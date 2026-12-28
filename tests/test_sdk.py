@@ -44,3 +44,29 @@ def test_declared_chain(tmp_path, capsys):
         update={"tools": tuple(t for t in request.tools if t.operation == "read_issue")}
     )
     assert compile_plan(without, LOCAL).plan.steps[0].missing
+
+
+def test_dead_end_read_stays_in_discovery_only():
+    request = example()
+    goal = request.target
+    unused = goal.model_copy(update={"path": "unused", "namespace": "unused"})
+    absent = goal.model_copy(update={"path": "absent", "namespace": "absent"})
+    base = request.tools[0]
+    orphan = base.model_copy(update={"operation": "orphan", "inputs": (), "outputs": (unused,)})
+    blocked = base.model_copy(
+        update={"operation": "blocked", "inputs": (unused, absent), "outputs": (goal,)}
+    )
+    expanded = request.model_copy(update={"tools": (*request.tools, orphan, blocked)})
+    result = compile_plan(expanded, LOCAL)
+    assert orphan.capability_id in result.ranked
+    assert result.operations == compile_plan(request, LOCAL).operations
+    assert result.plan.steps[1].requires == ("step-1",)
+
+
+def test_competing_complete_routes_remain_visible():
+    request = example()
+    other = request.tools[0].model_copy(
+        update={"operation": "other", "inputs": (), "outputs": (request.target,)}
+    )
+    result = compile_plan(request.model_copy(update={"tools": (*request.tools, other)}), LOCAL)
+    assert set(result.operations.values()) == {t.capability_id for t in (*request.tools, other)}
