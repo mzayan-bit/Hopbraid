@@ -17,6 +17,8 @@ STATIC = {
     "LOCAL_PREVIEW.md": "docs/LOCAL_PREVIEW.md",
     "TECHNICAL_REVIEW.md": "docs/TECHNICAL_REVIEW.md",
     "checks/studio_server.py": "checks/studio_server.py",
+    "PLANNING.md": "docs/PLANNING.md",
+    "examples/inspect_plan.py": "examples/inspect_plan.py",
     "examples/lookup.json": "examples/lookup.json",
     **{
         f"{DIST}/{name}": f"{DIST}/{name}"
@@ -81,6 +83,16 @@ def assemble(root, wheel, requirements):
     files["requirements.txt"] = (
         requirements.rstrip() + f"\n./{wheel.name} --hash=sha256:{sha(raw)}\n".encode()
     )
+    for model in ("PlanRequest", "Compiled"):
+        files[f"schemas/{model}.json"] = run(
+            root,
+            ".venv/bin/python",
+            "-I",
+            "-c",
+            f"import json; from hopbraid.sdk import {model}; "
+            f"print(json.dumps({model}.model_json_schema(), sort_keys=True, indent=2))",
+            output=True,
+        )
     files["SHA256SUMS"] = "".join(f"{sha(files[n])}  {n}\n" for n in sorted(files)).encode()
     buffer = io.BytesIO()
     with ZipFile(buffer, "w", compression=ZIP_STORED) as archive:
@@ -108,6 +120,7 @@ def smoke(root):
     plan = json.loads(run(root, ".venv/bin/hopbraid", "plan", "examples/lookup.json", output=True))
     if len(plan["operations"]) != 2:
         raise ValueError("unexpected installed plan")
+    run(root, ".venv/bin/python", "-I", "examples/inspect_plan.py")
     run(root, ".venv/bin/python", "-I", "checks/studio_server.py", "--help")
     run(
         root,

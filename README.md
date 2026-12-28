@@ -8,6 +8,8 @@ Hopbraid investigates a failure that survives schema validation. Two tools can a
 
 This repository is in early development. There are no validated benchmark or production-readiness claims. The Python library lives under `src/hopbraid`. Research cases, optional integrations and the workbench stay outside the core dependency path.
 
+See the [planning reference](docs/PLANNING.md) for wire contracts, the runnable missing-producer example and managed read boundaries.
+
 ## Build a local preview archive
 
 Use a reviewed, trusted Git index. Run `python3 checks/package_preview.py artifacts/preview.zip --browser` with uv, Python 3.11, Node 24, npm, Make and Chrome installed. The script builds staged content in a temporary checkout, creates a wheel and static workbench, installs the archive into a second clean directory and runs browser checks there. The output path must be new. Drop `--browser` for an installation and planning smoke test only. No upload, tagging or publication occurs.

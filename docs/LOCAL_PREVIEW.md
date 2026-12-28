@@ -39,6 +39,8 @@ Open http://127.0.0.1:19485 in a browser on the same machine. Press Ctrl C to st
 
 ## SDK, CLI and HTTP
 
+See the [planning reference](PLANNING.md) for wire contracts, the runnable missing-producer example and managed read boundaries.
+
 Compile a plan without dispatching operations. Run the following from the extracted directory.
 
 ```sh
