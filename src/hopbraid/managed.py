@@ -85,11 +85,20 @@ async def investigate(
             raise ValueError("missing or conflicting values")
         return options[0][1]
 
-    for step in compiled.plan.steps:
-        cap = by_id[compiled.operations[step.key]]
+    required = set()
+
+    def revalidate():
         current = identity()
         if (current.workspace, current.actor) != (start.workspace, start.actor):
             raise PermissionError("identity changed")
+        if not current.grants.issuperset(required):
+            raise PermissionError("read authority changed")
+        return current
+
+    for step in compiled.plan.steps:
+        cap = by_id[compiled.operations[step.key]]
+        required.update(cap.permissions)
+        current = revalidate()
         args = {f.path: resolve(fact(f)) for f in cap.inputs}
         sources = {f.path: [s for s, _ in values[fact(f)]] for f in cap.inputs}
         response = await registry.call(
@@ -110,4 +119,6 @@ async def investigate(
                 "output_digest": digest(encode(response)),
             }
         )
+    # Authority may have changed while the last adapter was awaiting a response.
+    revalidate()
     return ReadResult(compiled.plan.plan_id, resolve(fact(target)), tuple(trace))

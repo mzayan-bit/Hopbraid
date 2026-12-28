@@ -9,7 +9,7 @@ from hopbraid.managed import annotate, investigate
 from hopbraid.sdk import LOCAL
 
 
-def route(calls):
+def route(calls, *, source_permission="demo.read"):
     registry = Registry("demo")
 
     def source() -> dict:
@@ -39,7 +39,7 @@ def route(calls):
             workspace="demo",
             version="1",
             provider="example",
-            permission="demo.read",
+            permission=source_permission if fn is source else "demo.read",
             outputs=outputs,
         )
         claims = {("outputs", field): ("issue", field, "project")}
@@ -90,3 +90,17 @@ def test_recorded_routes_identify_same_record_despite_title_collision():
         assert route["value"] == expected["title"]
         assert [step["capability"].split("/")[1] for step in route["evidence"]] == path
         assert route["evidence"][-1]["output_digest"] == digest(encode(expected))
+
+
+@pytest.mark.parametrize("after", [1, 3])
+def test_withdrawn_source_grant_blocks_reuse_and_final_delivery(after):
+    calls = []
+    registry, target = route(calls, source_permission="source.read")
+    initial = replace(LOCAL, grants=LOCAL.grants | {"source.read"})
+
+    def current():
+        return LOCAL if len(calls) >= after else initial
+
+    with pytest.raises(PermissionError, match="authority changed"):
+        asyncio.run(investigate(registry, current, "issue owner", target))
+    assert calls == ["source", 46, 5][:after]
