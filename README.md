@@ -218,3 +218,9 @@ Supply a trusted host callback via `Policy(credentials=...)` returning a tuple o
 On macOS or Linux, stop Studio and run `.venv/bin/python -m checks.profile_preview` from the checkout after `make check`. Add `--preview /path/to/extracted-preview` to measure a bundle installed into its own .venv. The harness starts a dedicated server on loopback with a temporary journal. It fails if the port is occupied, a control returns the wrong issue, replay differs or recent history is incomplete.
 
 The JSON reports time to bind, server peak resident memory, final database size and median HTTP round trips. Thirty sequential variant C investigations rotate through the three planners. Each is replayed once, then ten requests list the full 30-run history. The measurements include Python and local SQLite work. They exclude the browser, model inference, external adapters and concurrent clients. Use the same machine and background load for comparisons. These are operational measurements on fixtures.
+
+### Exercise the runtime without external networking
+
+From the repository root, run `image=$(docker build -q .) && sh checks/isolated_session.sh "$image"`. The script runs a disposable workflow in a read-only container with only loopback and temporary storage. No ports or host directories are shared. It checks resolution, approval recovery, receipt, replay and clarification. Building the image may require network access. The interactive Compose service uses a different network configuration.
+
+On macOS the packaged preview also includes the worker and receiver check in [the local guide](docs/LOCAL_PREVIEW.md). The sandbox applies to the headless workflow only.

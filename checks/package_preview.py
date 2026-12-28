@@ -16,6 +16,8 @@ DIST = "workbench/dist"
 STATIC = {
     "LOCAL_PREVIEW.md": "docs/LOCAL_PREVIEW.md",
     "TECHNICAL_REVIEW.md": "docs/TECHNICAL_REVIEW.md",
+    "checks/local_session.py": "checks/local_session.py",
+    "checks/network_boundary.py": "checks/network_boundary.py",
     "checks/studio_server.py": "checks/studio_server.py",
     "PLANNING.md": "docs/PLANNING.md",
     "examples/inspect_plan.py": "examples/inspect_plan.py",
@@ -121,6 +123,7 @@ def smoke(root):
     if len(plan["operations"]) != 2:
         raise ValueError("unexpected installed plan")
     run(root, ".venv/bin/python", "-I", "examples/inspect_plan.py")
+    run(root, ".venv/bin/python", "-I", "checks/local_session.py")
     run(root, ".venv/bin/python", "-I", "checks/studio_server.py", "--help")
     run(
         root,

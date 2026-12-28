@@ -70,3 +70,13 @@ Backup and restore check SQLite integrity, replay each recorded run and check th
 Keep the server on loopback. Do not use the internal container bind option on a host. The UI has no account isolation or remote credential manager. Local controls use deterministic fixtures. They do not implement arbitrary tool execution or hosted inference. The network tests cover selected routes and a separate sandbox probe. This application does not guarantee OS-wide offline operation.
 
 See TECHNICAL_REVIEW.md and workbench/dist/notices.txt for scope and runtime dependencies. The Python dependencies themselves are installed separately. Redistribution, public release and a project license decision are outside this preview.
+
+## Run a network-restricted example on macOS
+
+After installation, use a disposable journal to check a hidden mapping, an approved synthetic follow-up, restoration, historical replay and a clarification. This command confines the example process for its lifetime. It requires the macOS sandbox tool. If the command fails, stop and investigate before relying on the restriction.
+
+```sh
+/usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network*)' .venv/bin/python -I checks/local_session.py
+```
+
+To verify the boundary use `.venv/bin/python -I checks/network_boundary.py`. The parent starts a loopback receiver. The same workflow runs in four fresh workers. Expect connected, denied, denied, connected. Only the middle pair is confined. This test is separate from interactive Studio. It does not cover the browser, external model services or third-party plugins. The synthetic approval is scripted for this disposable example only.

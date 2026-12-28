@@ -11,6 +11,11 @@ PROFILE = "(version 1)(allow default)(deny network*)"
 
 
 def probe(port: int) -> None:
+    import runpy
+
+    # Exercise the same worker that attempts the connection.
+    runpy.run_path(str(Path(__file__).with_name("local_session.py")), run_name="__main__")
+
     from hopbraid.contracts.base import Record
 
     local = Record(workspace="fixture", schema_version="1")
@@ -48,9 +53,9 @@ def check() -> None:
             (command, "connected"),
         ]:
             result = subprocess.run(
-                invocation, capture_output=True, text=True, timeout=8, check=True
+                invocation, capture_output=True, text=True, timeout=30, check=True
             )
-            if result.stdout.strip() != expected:
+            if result.stdout.splitlines()[-1:] != [expected]:
                 raise RuntimeError("unexpected process outcome")
             try:
                 stream, _ = receiver.accept()
