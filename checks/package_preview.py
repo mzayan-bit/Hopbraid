@@ -14,6 +14,7 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 DIST = "workbench/dist"
 STATIC = {
+    "Open Hopbraid.command": "checks/Open Hopbraid.command",
     "LOCAL_PREVIEW.md": "docs/LOCAL_PREVIEW.md",
     "TECHNICAL_REVIEW.md": "docs/TECHNICAL_REVIEW.md",
     "checks/local_session.py": "checks/local_session.py",
@@ -101,7 +102,7 @@ def assemble(root, wheel, requirements):
         for name, body in sorted(files.items()):
             info = ZipInfo(name)
             info.create_system = 3
-            info.external_attr = 0o100644 << 16
+            info.external_attr = (0o100755 if name == "Open Hopbraid.command" else 0o100644) << 16
             archive.writestr(info, body)
     return buffer.getvalue()
 

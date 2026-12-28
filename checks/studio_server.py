@@ -158,10 +158,22 @@ if __name__ == "__main__":
         "--container", action="store_true", help="bind inside a dedicated container"
     )
     parser.add_argument("--journal", type=Path, default=DB)
+    parser.add_argument("--open-browser", action="store_true", help="open local Studio on macOS")
     options = parser.parse_args()
+    if options.open_browser and options.container:
+        parser.error("opening a browser requires local binding")
     DB = options.journal
     address = "0.0.0.0" if options.container else "127.0.0.1"
     DB.parent.mkdir(exist_ok=True)
     with HTTPServer((address, 19485), Handler) as server:
         print("http://127.0.0.1:19485", flush=True)
-        server.serve_forever()
+        if options.open_browser:
+            import subprocess
+            import sys
+
+            if sys.platform == "darwin":
+                subprocess.run(["/usr/bin/open", "http://127.0.0.1:19485"], check=False)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("Studio stopped")

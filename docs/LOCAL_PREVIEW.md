@@ -29,6 +29,10 @@ If no compatible wheel is available, leave hash checking enabled and use a suppo
 
 Open http://127.0.0.1:19485 in a browser on the same machine. Press Ctrl C to stop the server. Use the last command to restart it. The manifest detects changed files. It does not authenticate the distributor. Compare the outer ZIP digest with a trusted copy before running the preview.
 
+## Reopen on macOS
+
+Once installed, stop any running Studio instance and double-click **Open Hopbraid.command** in the extracted folder. Leave its Terminal window open while using Studio. Press Control-C there to stop it. The browser opens only after the local server binds successfully. If your archive tool did not preserve execute permissions, use the terminal command above. Keep the installed folder in place. A virtual environment can depend on its original location.
+
 ## First investigation
 
 1. In Studio inspect the recorded failure. Global reference 46 was passed as a local number, yielding the wrong revision.
